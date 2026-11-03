@@ -1,4 +1,5 @@
 """Uji validasi panel final dan fungsi turunan. Jalankan: pytest tests/"""
+import re
 import sys
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from konfigurasi import (  # noqa: E402
     PANEL_FINAL, JUMLAH_WILAYAH, TAHUN_AWAL, TAHUN_AKHIR,
     TAHUN_DIHARAPKAN, KODE_PROVINSI,
 )
-from gabung import selisih, pertumbuhan, geser  # noqa: E402
+from gabung import selisih, pertumbuhan, geser, hanya_nilai  # noqa: E402
+from bersihkan import SUMBER_WILAYAH, SUMBER_PROVINSI  # noqa: E402
 
 
 # --------------------------------------------------------------------------
@@ -67,6 +69,79 @@ def test_geser_menghormati_jarak_tahun(panel_berlubang):
     hasil = geser(panel_berlubang, "tpt", 1)
     assert hasil[panel_berlubang["tahun"] == 2017].isna().all()
     assert hasil[panel_berlubang["tahun"] == 2018].notna().all()
+
+
+# --------------------------------------------------------------------------
+# Pengaman dua bug pipeline yang pernah terjadi. Keduanya GAGAL SENYAP:
+# tidak melempar error di tempat penyebabnya, hanya di tempat lain yang jauh.
+# --------------------------------------------------------------------------
+
+def test_nama_sumber_cocok_antara_ekstrak_dan_bersihkan():
+    """bersihkan.py pernah mencari 'tpt_tpak' — sisa dari waktu TPT dan TPAK
+    masih satu tabel BPS. ekstrak.py menulis 'tpt.csv' dan 'tpak.csv', jadi
+    keduanya tidak pernah dibersihkan; bersihkan.py hanya mencetak '[lewati]',
+    lalu gabung.py gagal dengan FileNotFoundError yang penyebabnya tidak
+    terlihat di sana."""
+    import ekstrak
+    import inspect
+
+    sumber_bersihkan = set(SUMBER_WILAYAH) | set(SUMBER_PROVINSI)
+    # nama tahapan di ekstrak.main(), dibaca dari kode sumbernya
+    kode = inspect.getsource(ekstrak.main)
+    sumber_ekstrak = set(re.findall(r'"(\w+)":\s*ekstrak_', kode))
+
+    assert sumber_ekstrak, "prasyarat uji: tahapan ekstrak tidak terbaca"
+    assert sumber_ekstrak == sumber_bersihkan, (
+        f"ekstrak.py menulis {sorted(sumber_ekstrak)} tetapi bersihkan.py "
+        f"mencari {sorted(sumber_bersihkan)}"
+    )
+
+
+def test_hanya_nilai_membuang_nama_wilayah():
+    """Sumber kedua dan seterusnya tidak boleh membawa nama_wilayah, kalau
+    tidak merge akan membuat nama_wilayah_x dan nama_wilayah_y tanpa error."""
+    df = pd.DataFrame({
+        "kode_wilayah": ["3301"], "nama_wilayah": ["Kabupaten Cilacap"],
+        "tahun": [2020], "tpak": [68.0],
+    })
+    hasil = hanya_nilai(df, "tpak")
+    assert list(hasil.columns) == ["kode_wilayah", "tahun", "tpak"]
+
+
+def test_hanya_nilai_menolak_sumber_tanpa_nilai():
+    df = pd.DataFrame({"kode_wilayah": ["3301"], "tahun": [2020]})
+    with pytest.raises(ValueError, match="kolom nilai"):
+        hanya_nilai(df, "kosong")
+
+
+def test_merge_dua_sumber_tidak_menabrakkan_nama_wilayah():
+    """Reproduksi bug: dua sumber yang sama-sama membawa nama_wilayah.
+
+    Bahayanya bukan error, melainkan NILAI YANG SALAH secara diam-diam.
+    Setelah tabrakan, kolom `nama_wilayah` tetap ada — tetapi isinya berasal
+    dari sumber terakhir yang membawanya, bukan dari master. Jadi kode yang
+    membaca panel["nama_wilayah"] tetap jalan dan tetap mengembalikan sesuatu;
+    yang dikembalikan saja yang salah.
+    """
+    master = pd.DataFrame({"kode_wilayah": ["3301"], "nama_wilayah": ["Kabupaten Cilacap"]})
+    tpt = pd.DataFrame({"kode_wilayah": ["3301"], "nama_wilayah": ["Cilacap"],
+                        "tahun": [2020], "tpt": [7.0]})
+    tpak = pd.DataFrame({"kode_wilayah": ["3301"], "nama_wilayah": ["CILACAP"],
+                         "tahun": [2020], "tpak": [68.0]})
+
+    polos = tpt.merge(master, on="kode_wilayah").merge(tpak, on=["kode_wilayah", "tahun"])
+    assert "nama_wilayah_x" in polos.columns, "prasyarat uji: merge polos menabrak"
+    assert polos["nama_wilayah"].iloc[0] == "CILACAP", (
+        "prasyarat uji: nilai yang bertahan berasal dari sumber terakhir"
+    )
+    assert polos["nama_wilayah"].iloc[0] != "Kabupaten Cilacap"
+
+    benar = (hanya_nilai(tpt, "tpt")
+             .merge(master, on="kode_wilayah")
+             .merge(hanya_nilai(tpak, "tpak"), on=["kode_wilayah", "tahun"]))
+    assert benar["nama_wilayah"].iloc[0] == "Kabupaten Cilacap"
+    assert not [k for k in benar.columns
+                if k.startswith("nama_wilayah") and k != "nama_wilayah"]
 
 
 # --------------------------------------------------------------------------
