@@ -1,0 +1,10 @@
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+pdfplumber>=0.10
+matplotlib>=3.7
+seaborn>=0.13
+geopandas>=0.14
+streamlit>=1.30
+jupyter>=1.0
+pytest>=7.4

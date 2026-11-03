@@ -1,0 +1,35 @@
+# ---- Data ----
+# Data mentah TIDAK di-commit: ukurannya besar, bisa diunduh ulang,
+# dan git bukan tempat menyimpan file biner yang berubah-ubah.
+data/raw/*
+data/interim/*
+data/processed/*
+
+# Tapi struktur foldernya tetap dipertahankan:
+!data/raw/*/
+!data/**/.gitkeep
+
+# Pengecualian: file master kecil yang dibuat manual BOLEH di-commit
+!data/raw/master/kode_wilayah_jateng.csv
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.python-version
+
+# ---- Notebook output ----
+# Bersihkan output sebelum commit (lihat README)
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Rahasia ----
+.env
+*.key
