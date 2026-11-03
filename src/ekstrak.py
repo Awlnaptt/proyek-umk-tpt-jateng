@@ -3,6 +3,18 @@
 Satu fungsi per sumber. Tiap fungsi membaca file mentah apa adanya dan
 mengeluarkan CSV berformat long (kode_wilayah, nama_wilayah, tahun, <nilai>).
 
+NAMA KOLOM NILAI HARUS SESUAI docs/kamus_data.md
+-----------------------------------------------
+    tpt   -> tpt            umk   -> umk_nominal
+    tpak  -> tpak           pdrb  -> pdrb_per_kapita
+    ihk   -> ihk
+
+src/gabung.py memanggil kolom-kolom itu dengan nama persis seperti di atas.
+Kalau sebuah fungsi ekstrak menamai kolomnya mengikuti nama sumbernya
+(mis. "umk" bukan "umk_nominal"), pipeline gagal di tahap penggabungan
+dengan KeyError yang penyebabnya ada di sini. Nama kunci tahapan di main()
+juga harus cocok dengan SUMBER_WILAYAH/SUMBER_PROVINSI di src/bersihkan.py.
+
 data/raw/ TIDAK PERNAH diubah oleh skrip ini.
 
 Baris agregat 3300 (provinsi) sengaja TETAP disertakan di tahap ini agar file
@@ -118,6 +130,8 @@ def ekstrak_tpak() -> pd.DataFrame:
 def ekstrak_umk_dari_sk() -> pd.DataFrame:
     """Ekstrak tabel UMK dari PDF SK Gubernur di data/raw/umk/.
 
+    Kolom keluaran: kode_wilayah, nama_wilayah, tahun, **umk_nominal**.
+
     PERINGATAN: nama file memakai TAHUN BERLAKU, bukan tahun terbit SK.
     SK terbit November tahun sebelumnya. Salah di sini menggeser seluruh
     seri UMK satu tahun, tanpa error apa pun.
@@ -128,6 +142,9 @@ def ekstrak_umk_dari_sk() -> pd.DataFrame:
 def ekstrak_ihk() -> pd.DataFrame:
     """IHK provinsi tahunan.
 
+    Kolom keluaran: tahun, **ihk**. Tanpa kode_wilayah — ini tabel provinsi,
+    satu nilai per tahun, dan src/bersihkan.py memperlakukannya terpisah.
+
     WAJIB: catat tahun dasar indeks. Kalau periode melewati pergantian tahun
     dasar, seri harus disambung (splicing) dulu, bukan ditempel begitu saja.
     """
@@ -136,6 +153,8 @@ def ekstrak_ihk() -> pd.DataFrame:
 
 def ekstrak_pdrb() -> pd.DataFrame:
     """PDRB atas dasar harga KONSTAN (ADHK) + jumlah penduduk.
+
+    Kolom keluaran: kode_wilayah, nama_wilayah, tahun, **pdrb_per_kapita**.
 
     Jangan tertukar dengan ADHB (harga berlaku) — ADHB mengandung inflasi.
     """
