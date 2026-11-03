@@ -19,10 +19,18 @@ Status verifikasi tiap tautan ditandai:
 - **Simpan sebagai:** `data/raw/tpt/tpt_jateng_<tahun>.xlsx`
 - **Periksa saat mengunduh:** periode Sakernas (Februari atau Agustus) tercantum di judul atau catatan kaki tabel. Catat di log.
 
-### A2. TPAK menurut Kabupaten/Kota ✅
-- **URL:** https://jateng.bps.go.id/id/statistics-table/3/V2pOVWJWcHJURGg0U2pONFJYaExhVXB0TUhacVFUMDkjMw==/tingkat-pengangguran-terbuka--tpt--dan-tingkat-partisipasi-angkatan-kerja--tpak--menurut-kabupaten-kota-di-provinsi-jawa-tengah--2021.html
-- **Catatan:** tabel ini memuat TPT **dan** TPAK sekaligus. Kalau cakupan tahunnya cukup, tabel ini bisa menggantikan A1 — lebih sedikit file, lebih sedikit peluang salah gabung.
-- **Simpan sebagai:** `data/raw/tpak/tpt_tpak_jateng_<tahun>.xlsx`
+### A2. TPAK menurut Kabupaten/Kota ✅ (diverifikasi 2026-11-03)
+- **URL:** https://jateng.bps.go.id/id/statistics-table/2/NjMjMg==/tingkat-partisipasi-angkatan-kerja-tpak-.html
+- **Judul tabel:** Tingkat Partisipasi Angkatan Kerja (TPAK) di Provinsi Jawa Tengah (Persen)
+- **Cakupan:** 35 kabupaten/kota + baris provinsi 3300. Format identik dengan A1, jadi parser yang sama bisa dipakai tanpa perubahan.
+- **Tahun tersedia:** 2007–2015 dan 2017–2025. **2016 juga tidak ada di sini** — sama persis dengan A1, menguatkan kesimpulan bahwa 2016 memang tidak diterbitkan.
+- **Simpan sebagai:** `data/raw/tpak/tpak_jateng_<tahun>.csv`
+
+> **Tautan lama yang rusak.** Tabel gabungan "TPT dan TPAK menurut Kabupaten/Kota"
+> (`statistics-table/3/V2pOVWJWcHJURGg0U2pONFJYaExhVXB0TUhacVFUMDkjMw==/...`) mengembalikan
+> "Gagal Memuat Tabel". Tautan "Tabel Terkait" di halaman A1 yang menuju ke sana juga rusak
+> di sisi BPS — href-nya terbentuk sebagai `statistics-tableundefined`. Jangan dipakai.
+> TPAK diambil dari tabel terpisah di atas.
 
 ### A3. UMK menurut Kabupaten/Kota — sumber BPS ✅
 - **URL:** https://jateng.bps.go.id/indicator/6/708/1/upah-minimum-kabupaten-kota-di-provinsi-jawa-tengah.html
