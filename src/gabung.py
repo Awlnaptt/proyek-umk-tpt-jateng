@@ -86,6 +86,10 @@ def validasi(df: pd.DataFrame) -> None:
         f"Tahun tidak sesuai. Ada: {sorted(df['tahun'].unique())}"
     assert df["kode_wilayah"].str.len().eq(4).all(), "Kode wilayah bukan 4 digit"
     assert (df["kode_wilayah"] != KODE_PROVINSI).all(), "Baris provinsi ikut terbawa"
+    assert df["nama_wilayah"].notna().all(), "Ada baris tanpa nama_wilayah dari master"
+    tabrakan = [k for k in df.columns
+                if k.startswith("nama_wilayah") and k != "nama_wilayah"]
+    assert not tabrakan, f"Kolom nama_wilayah bertabrakan saat merge: {tabrakan}"
     assert df["tpt"].dropna().between(0, 25).all(), "TPT di luar rentang masuk akal"
     assert df["umk_nominal"].dropna().between(1_000_000, 10_000_000).all(), \
         "UMK di luar rentang masuk akal"
@@ -98,6 +102,21 @@ def validasi(df: pd.DataFrame) -> None:
         "(hanya tahun pertama). Jumlah berlebih menandakan ada lubang tahun."
     )
     print("Validasi lolos.")
+
+
+def hanya_nilai(df: pd.DataFrame, nama_sumber: str) -> pd.DataFrame:
+    """Sisakan (kode_wilayah, tahun, nilai) saja dari satu sumber.
+
+    nama_wilayah SELALU diambil dari master, tidak pernah dari sumber. Kalau
+    sumber kedua dan seterusnya ikut membawa nama_wilayah, merge menabrakkan
+    kolom bernama sama dan pandas diam-diam mengubahnya jadi nama_wilayah_x
+    dan nama_wilayah_y — tanpa error. Setelah itu panel["nama_wilayah"]
+    melempar KeyError di tempat yang jauh dari penyebabnya.
+    """
+    nilai = [k for k in df.columns if k not in {"kode_wilayah", "tahun", "nama_wilayah"}]
+    if not nilai:
+        raise ValueError(f"{nama_sumber}: tidak ada kolom nilai selain kunci")
+    return df[KOLOM_KUNCI + nilai]
 
 
 def main() -> int:
@@ -114,13 +133,13 @@ def main() -> int:
         return 1
 
     panel = (
-        tpt
+        hanya_nilai(tpt, "tpt")
         .merge(master[["kode_wilayah", "nama_wilayah"]], on="kode_wilayah",
-               how="left", validate="many_to_one", suffixes=("_sumber", ""))
-        .merge(tpak, on=KOLOM_KUNCI, how="left", validate="one_to_one")
-        .merge(umk, on=KOLOM_KUNCI, how="left", validate="one_to_one")
+               how="left", validate="many_to_one")
+        .merge(hanya_nilai(tpak, "tpak"), on=KOLOM_KUNCI, how="left", validate="one_to_one")
+        .merge(hanya_nilai(umk, "umk"), on=KOLOM_KUNCI, how="left", validate="one_to_one")
         .merge(ihk, on="tahun", how="left")          # IHK provinsi: satu nilai per tahun
-        .merge(pdrb, on=KOLOM_KUNCI, how="left", validate="one_to_one")
+        .merge(hanya_nilai(pdrb, "pdrb"), on=KOLOM_KUNCI, how="left", validate="one_to_one")
     )
 
     # Batasi ke periode analisis. 2015 sengaja dibuang: lihat konfigurasi.py
