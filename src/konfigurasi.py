@@ -6,10 +6,18 @@ DATA_RAW = AKAR / "data" / "raw"
 DATA_INTERIM = AKAR / "data" / "interim"
 DATA_PROCESSED = AKAR / "data" / "processed"
 
-TAHUN_AWAL = 2015
+# Periode analisis: 2017-2025.
+# 2015 ikut diunduh dan tersimpan di data/raw/, tetapi TIDAK dipakai, karena
+# TPT kabupaten/kota 2016 tidak tersedia di BPS. Dengan lubang di 2016, baris
+# 2015 terisolasi dan tidak bisa dihubungkan ke 2017 sebagai perubahan tahunan.
+# Lihat docs/scope.md dan docs/keterbatasan.md.
+TAHUN_AWAL = 2017
 TAHUN_AKHIR = 2025
+TAHUN_DIHARAPKAN = list(range(TAHUN_AWAL, TAHUN_AKHIR + 1))
+
 JUMLAH_WILAYAH = 35
 PREFIKS_JATENG = "33"
+KODE_PROVINSI = "3300"
 
 # Kolom panel final
 KOLOM_KUNCI = ["kode_wilayah", "tahun"]

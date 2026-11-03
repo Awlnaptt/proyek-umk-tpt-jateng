@@ -1,26 +1,57 @@
 """Tahap 3 — Penggabungan: data/interim/*_bersih.csv -> data/processed/panel_umk_tpt.csv
 
-Join SELALU memakai (kode_wilayah, tahun). Tidak pernah nama daerah:
-"Kabupaten Semarang" dan "Kota Semarang" adalah dua entitas berbeda, dan join
-berbasis nama gagal secara diam-diam.
+Join SELALU memakai (kode_wilayah, tahun). Tidak pernah nama daerah.
 
-Status: KERANGKA untuk bagian pembacaan; logika variabel turunan sudah final.
+PERHATIAN SOAL LUBANG TAHUN
+---------------------------
+Panel ini tidak dijamin punya tahun yang berurutan tanpa putus (TPT 2016 tidak
+tersedia di BPS). pandas .diff() dan .pct_change() membandingkan baris dengan
+baris SEBELUMNYA DALAM URUTAN, bukan dengan tahun sebelumnya yang sebenarnya.
+Pada panel berlubang, keduanya menghasilkan perubahan dua tahun yang tercatat
+sebagai perubahan satu tahun — tanpa error, tanpa peringatan.
+
+Semua variabel turunan di bawah karena itu dihitung lewat fungsi yang sadar
+lubang tahun. Jangan menggantinya dengan .diff()/.pct_change() polos.
 """
 import sys
+
 import pandas as pd
 
 from konfigurasi import (
-    DATA_INTERIM, DATA_PROCESSED, PANEL_FINAL,
-    KOLOM_KUNCI, TAHUN_AWAL, TAHUN_AKHIR,
+    DATA_INTERIM, DATA_PROCESSED, PANEL_FINAL, KOLOM_KUNCI,
+    TAHUN_AWAL, TAHUN_AKHIR, TAHUN_DIHARAPKAN, JUMLAH_WILAYAH, KODE_PROVINSI,
 )
 from bersihkan import muat_master_wilayah
+
+
+def _jarak_tahun(df: pd.DataFrame, k: int) -> pd.Series:
+    """True kalau baris ini berjarak TEPAT k tahun dari baris ke-k sebelumnya."""
+    sebelum = df.groupby("kode_wilayah", sort=False)["tahun"].shift(k)
+    return (df["tahun"] - sebelum).eq(k)
+
+
+def selisih(df: pd.DataFrame, kolom: str, k: int = 1) -> pd.Series:
+    """Selisih absolut terhadap k tahun lalu, kosong kalau tahunnya bolong."""
+    beda = df.groupby("kode_wilayah", sort=False)[kolom].diff(k)
+    return beda.where(_jarak_tahun(df, k))
+
+
+def pertumbuhan(df: pd.DataFrame, kolom: str, k: int = 1) -> pd.Series:
+    """Pertumbuhan persen terhadap k tahun lalu, kosong kalau tahunnya bolong."""
+    rasio = df.groupby("kode_wilayah", sort=False)[kolom].pct_change(k) * 100
+    return rasio.where(_jarak_tahun(df, k))
+
+
+def geser(df: pd.DataFrame, kolom: str, k: int) -> pd.Series:
+    """Nilai k tahun lalu, kosong kalau tahunnya bolong."""
+    nilai = df.groupby("kode_wilayah", sort=False)[kolom].shift(k)
+    return nilai.where(_jarak_tahun(df, k))
 
 
 def hitung_umk_riil(df: pd.DataFrame) -> pd.DataFrame:
     """UMK riil = (UMK nominal / IHK provinsi) * 100.
 
-    Membandingkan UMK nominal lintas tahun tanpa deflasi adalah kesalahan dasar.
-    Deflator yang dipakai adalah IHK provinsi, bukan per daerah — lihat
+    Deflator yang dipakai IHK provinsi, bukan per daerah — lihat
     docs/keterbatasan.md butir 2.
     """
     df = df.copy()
@@ -29,24 +60,17 @@ def hitung_umk_riil(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def tambah_variabel_turunan(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.sort_values(KOLOM_KUNCI).copy()
-    g = df.groupby("kode_wilayah", sort=False)
+    df = df.sort_values(KOLOM_KUNCI).reset_index(drop=True)
 
-    # Pertumbuhan UMK riil, dalam PERSEN
-    df["pertumbuhan_umk_riil"] = g["umk_riil"].pct_change() * 100
-
-    # Perubahan TPT, dalam POIN PERSEN (bukan persen — TPT sudah persentase)
-    df["delta_tpt"] = g["tpt"].diff()
-
-    # Perubahan TPAK, poin persen
-    df["delta_tpak"] = g["tpak"].diff()
-
-    # Seberapa "mengikat" upah minimum relatif terhadap output daerah
+    df["pertumbuhan_umk_riil"] = pertumbuhan(df, "umk_riil")
+    df["delta_tpt"] = selisih(df, "tpt")       # satuan: POIN PERSEN
+    df["delta_tpak"] = selisih(df, "tpak")     # satuan: POIN PERSEN
     df["rasio_umk_pdrb"] = (df["umk_riil"] * 12) / df["pdrb_per_kapita"]
 
-    # Lag untuk analisis — dilaporkan SEMUANYA, bukan hanya yang hasilnya bagus
+    # Lag 1 dan 2 dihitung dua-duanya dan DILAPORKAN dua-duanya.
+    # Melaporkan hanya lag yang hasilnya paling bagus adalah p-hacking.
     for k in (1, 2):
-        df[f"pertumbuhan_umk_riil_lag{k}"] = g["pertumbuhan_umk_riil"].shift(k)
+        df[f"pertumbuhan_umk_riil_lag{k}"] = geser(df, "pertumbuhan_umk_riil", k)
 
     return df
 
@@ -54,14 +78,25 @@ def tambah_variabel_turunan(df: pd.DataFrame) -> pd.DataFrame:
 def validasi(df: pd.DataFrame) -> None:
     """Uji wajib. Kalau gagal, pipeline berhenti — jangan dilewati."""
     assert df.duplicated(KOLOM_KUNCI).sum() == 0, "Ada duplikat (kode_wilayah, tahun)"
-    assert df["kode_wilayah"].nunique() == 35, f"Harus 35 wilayah, ada {df['kode_wilayah'].nunique()}"
-    assert df.groupby("tahun").size().eq(35).all(), "Ada tahun yang tidak lengkap 35 wilayah"
+    assert df["kode_wilayah"].nunique() == JUMLAH_WILAYAH, \
+        f"Harus {JUMLAH_WILAYAH} wilayah, ada {df['kode_wilayah'].nunique()}"
+    assert df.groupby("tahun").size().eq(JUMLAH_WILAYAH).all(), \
+        "Ada tahun yang tidak lengkap 35 wilayah"
+    assert sorted(df["tahun"].unique()) == TAHUN_DIHARAPKAN, \
+        f"Tahun tidak sesuai. Ada: {sorted(df['tahun'].unique())}"
     assert df["kode_wilayah"].str.len().eq(4).all(), "Kode wilayah bukan 4 digit"
-    assert df["tahun"].between(TAHUN_AWAL, TAHUN_AKHIR).all(), "Tahun di luar rentang"
-    assert df["tpt"].between(0, 25).all(), "TPT di luar rentang masuk akal"
-    assert df["umk_nominal"].between(1_000_000, 10_000_000).all(), "UMK di luar rentang masuk akal"
-    assert not df["nama_wilayah"].str.contains("Jawa Tengah", na=False).any(), \
-        "Baris agregat provinsi ikut terbawa"
+    assert (df["kode_wilayah"] != KODE_PROVINSI).all(), "Baris provinsi ikut terbawa"
+    assert df["tpt"].dropna().between(0, 25).all(), "TPT di luar rentang masuk akal"
+    assert df["umk_nominal"].dropna().between(1_000_000, 10_000_000).all(), \
+        "UMK di luar rentang masuk akal"
+
+    # Tahun pertama tidak punya tahun sebelumnya, jadi selisihnya memang kosong.
+    kosong_wajar = JUMLAH_WILAYAH
+    kosong_nyata = df["delta_tpt"].isna().sum()
+    assert kosong_nyata == kosong_wajar, (
+        f"delta_tpt kosong di {kosong_nyata} baris, diharapkan {kosong_wajar} "
+        "(hanya tahun pertama). Jumlah berlebih menandakan ada lubang tahun."
+    )
     print("Validasi lolos.")
 
 
@@ -69,7 +104,8 @@ def main() -> int:
     master = muat_master_wilayah()
 
     try:
-        tpt = pd.read_csv(DATA_INTERIM / "tpt_tpak_bersih.csv", dtype={"kode_wilayah": str})
+        tpt = pd.read_csv(DATA_INTERIM / "tpt_bersih.csv", dtype={"kode_wilayah": str})
+        tpak = pd.read_csv(DATA_INTERIM / "tpak_bersih.csv", dtype={"kode_wilayah": str})
         umk = pd.read_csv(DATA_INTERIM / "umk_bersih.csv", dtype={"kode_wilayah": str})
         ihk = pd.read_csv(DATA_INTERIM / "ihk_bersih.csv")
         pdrb = pd.read_csv(DATA_INTERIM / "pdrb_bersih.csv", dtype={"kode_wilayah": str})
@@ -78,12 +114,17 @@ def main() -> int:
         return 1
 
     panel = (
-        master
-        .merge(tpt, on="kode_wilayah", how="left", validate="one_to_many")
+        tpt
+        .merge(master[["kode_wilayah", "nama_wilayah"]], on="kode_wilayah",
+               how="left", validate="many_to_one", suffixes=("_sumber", ""))
+        .merge(tpak, on=KOLOM_KUNCI, how="left", validate="one_to_one")
         .merge(umk, on=KOLOM_KUNCI, how="left", validate="one_to_one")
         .merge(ihk, on="tahun", how="left")          # IHK provinsi: satu nilai per tahun
         .merge(pdrb, on=KOLOM_KUNCI, how="left", validate="one_to_one")
     )
+
+    # Batasi ke periode analisis. 2015 sengaja dibuang: lihat konfigurasi.py
+    panel = panel[panel["tahun"].between(TAHUN_AWAL, TAHUN_AKHIR)].copy()
 
     panel = hitung_umk_riil(panel)
     panel = tambah_variabel_turunan(panel)
@@ -91,7 +132,7 @@ def main() -> int:
 
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
     panel.to_csv(PANEL_FINAL, index=False)
-    print(f"Panel final: {len(panel)} baris -> {PANEL_FINAL}")
+    print(f"Panel final: {len(panel)} baris, {TAHUN_AWAL}-{TAHUN_AKHIR} -> {PANEL_FINAL}")
     return 0
 
 

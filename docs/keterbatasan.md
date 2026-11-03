@@ -33,24 +33,45 @@ TPT turun kalau orang mendapat pekerjaan, **tetapi juga** kalau orang berhenti m
 dan keluar dari angkatan kerja. Karena itu TPAK ikut disertakan sebagai konteks. TPT yang
 turun bersamaan dengan TPAK yang turun bukan kabar baik.
 
-## 5. Periode 2020–2021 terdistorsi pandemi
+## 5. Tahun 2016 tidak ada, dan periode dipersempit karenanya
+
+TPT kabupaten/kota 2016 tidak tersedia di BPS. Akibatnya periode analisis dipersempit
+menjadi 2017–2025 agar seluruh seri berurutan tanpa lubang. Data 2015 tetap tersimpan di
+`data/raw/` tetapi tidak dipakai, karena terisolasi dari sisa seri.
+
+Ini mengurangi periode pengamatan dari 11 tahun menjadi 9 tahun. Analisis per-subkelompok
+(misalnya hanya kota, atau hanya pascapandemi) karena itu cepat kehabisan daya statistik.
+
+Angka 2016 **tidak** diinterpolasi. Mengarang nilai untuk 35 daerah dari rata-rata tahun
+di sekitarnya adalah fabrikasi data.
+
+## 6. Periode 2020–2021 terdistorsi pandemi
 
 Tidak boleh diperlakukan sebagai tahun normal dalam perhitungan tren atau rata-rata.
+Dari sembilan tahun yang tersedia, dua di antaranya anomali — menyisakan tujuh tahun
+"normal", yang sangat sedikit untuk menyimpulkan tren.
 
-## 6. Pertanyaan ini sudah pernah dianalisis
+## 7. Periode Sakernas belum dipastikan
+
+Sakernas dilaksanakan Februari dan Agustus. Rilis level kabupaten/kota diduga memakai
+Agustus, tetapi hal ini **belum diverifikasi** dan tidak tercantum di file unduhan.
+Kalau ternyata antar tahun berbeda periodenya, seluruh seri tidak sebanding.
+
+Status: **belum terselesaikan.** Lihat `docs/log_unduhan.md`.
+
+## 8. Pertanyaan ini sudah pernah dianalisis
 
 BPS Provinsi Jawa Tengah telah menerbitkan analisis keterkaitan kebijakan upah minimum
 dengan dinamika pengangguran di Jawa Tengah periode 2020–2024. Project ini bukan analisis
 pertama atas pertanyaan serupa. Pembedanya: periode lebih panjang, fokus pada deteksi
 daerah outlier, dan keluaran berupa dashboard interaktif.
 
-## 7. Jumlah pengamatan kecil
+## 9. Jumlah pengamatan kecil
 
-385 baris, dengan variasi antar daerah yang jauh lebih besar daripada variasi antar tahun.
-Setiap analisis per-subkelompok (misalnya hanya kota, atau hanya periode pascapandemi)
-dengan cepat kehabisan daya statistik.
+315 baris (35 wilayah × 9 tahun), dengan variasi antar daerah yang jauh lebih besar
+daripada variasi antar tahun.
 
-## 8. (isi saat analisis berjalan)
+## 10. (isi saat analisis berjalan)
 
 Tambahkan keterbatasan yang kamu temukan sendiri selama pengerjaan — itu bagian paling
 bernilai dari dokumen ini.
