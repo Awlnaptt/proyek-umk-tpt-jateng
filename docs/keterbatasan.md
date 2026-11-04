@@ -71,7 +71,75 @@ daerah outlier, dan keluaran berupa dashboard interaktif.
 315 baris (35 wilayah × 9 tahun), dengan variasi antar daerah yang jauh lebih besar
 daripada variasi antar tahun.
 
-## 10. (isi saat analisis berjalan)
+## 10. Pertumbuhan UMK riil 2017 kosong
+
+`pertumbuhan_umk_riil` adalah perbandingan dua tahun, jadi angka 2017 membutuhkan UMK
+2016 sebagai pembanding. UMK 2016 **ada** di portal Open Data — ketiadaan data 2016 di
+butir 5 hanya berlaku untuk TPT dan TPAK, yang berasal dari Sakernas, bukan untuk UMK
+yang ditetapkan lewat SK Gubernur.
+
+Keputusannya: **UMK 2016 tidak dikumpulkan.** Memasukkannya menuntut `src/gabung.py`
+mengganti tabel kiri merge menjadi rangka (wilayah × tahun) 2016–2025 dan memakai merge
+outer, lalu membatasi tahun setelah variabel turunan dihitung. Untungnya 35 baris dari
+satu variabel; biayanya mengubah struktur penggabungan. Tidak sepadan untuk sekarang.
+
+Konsekuensi yang harus dibaca bersama hasil: **analisis pertumbuhan UMK riil efektif
+mulai 2018, bukan 2017.** Delapan tahun pertumbuhan, bukan sembilan.
+
+## 11. Deflator berganti tahun dasar dua kali DAN berganti cakupan
+
+Dalam 2017–2025 tahun dasar IHK berganti dua kali (menuju 2018=100, lalu menuju
+2022=100). Lebih dari itu, cakupannya ikut berganti: publikasi BPS Jateng untuk 2022
+berjudul *Gabungan 6 Kota di Jawa Tengah*, sedangkan untuk 2024 dan 2025 berjudul
+*Provinsi Jawa Tengah*.
+
+Artinya level indeksnya tidak sebanding karena dua alasan sekaligus, dan penyambungan
+(*splicing*) hanya memperbaiki yang pertama. Deflator karena itu dibangun dengan
+merantai **laju inflasi tahunan** (lihat `sumber_data.md` A5), yang menghindari masalah
+tahun dasar sepenuhnya.
+
+**Yang tidak bisa dihilangkan:** perubahan cakupan di sekitar 2024 mengotori laju
+inflasinya sendiri. Tidak ada metode yang memperbaikinya dengan data publik. UMK riil
+sebelum dan sesudah 2024 karena itu tidak sepenuhnya sebanding, dan perbandingan yang
+melintasi batas itu harus disebut secara eksplisit.
+
+## 12. Seri jumlah penduduk putus di 2020
+
+Pertumbuhan penduduk Jawa Tengah dari data BPS yang dipakai project ini: +0,68% (2018),
++0,66% (2019), **+5,18% (2020)**, +0,62% (2021), +0,79% (2022), +1,37% (2023).
+
+Jawa Tengah tidak mendapat 1,8 juta penduduk dalam satu tahun. Ini **patahan
+metodologis**: angka 2017–2019 adalah proyeksi berbasis Sensus Penduduk 2010, sedangkan
+2020 ke atas berbasis Sensus Penduduk 2020 [Kemungkinan Besar]. Yang berganti dasar
+proyeksinya, bukan penduduknya.
+
+**Dampaknya.** `pdrb_per_kapita` memakai penduduk sebagai penyebut, jadi ia mewarisi
+patahan itu. Dan patahannya **tidak seragam antar daerah** — Kota Semarang justru naik
+per kapitanya di 2020, yang berarti penduduk kotanya direvisi turun sementara penduduk
+provinsi naik. Jadi besar dan arah pencemaran berbeda-beda per kabupaten.
+`rasio_umk_pdrb` ikut mewarisinya.
+
+**Konsekuensi praktis:** jangan menafsirkan perubahan `pdrb_per_kapita` yang melintasi
+2019→2020 sebagai perubahan ekonomi. Untuk perbandingan yang melintasi batas itu,
+pakai **laju pertumbuhan PDRB** — pembilangnya konsisten dan tidak terpengaruh sensus.
+
+PDRB totalnya sendiri bersih: kontraksi 2020 sebesar −2,63% yang dihitung dari 35
+kabupaten/kota hampir identik dengan angka resmi BPS untuk Jawa Tengah.
+
+## 13. PDRB hanya sampai 2024, bukan 2025
+
+Tabel statistik BPS 1741 berhenti di 2023. Data 2024 ada lewat publikasi Tinjauan PDRB
+Kabupaten/Kota (satu publikasi untuk 35 daerah), tetapi 2025 hanya terbit sebagai 35
+publikasi per kabupaten yang terpisah.
+
+Keputusan: PDRB berhenti di 2024, `pdrb_per_kapita` 2025 dibiarkan kosong. Alasannya
+`pdrb_per_kapita` adalah variabel konteks, bukan outcome maupun variabel penjelas
+utama — TPT, TPAK, dan UMK tetap lengkap 2017–2025. Rincian di `sumber_data.md` A6a.
+
+Konsekuensi: dashboard dan tabel apa pun yang menampilkan `pdrb_per_kapita` atau
+`rasio_umk_pdrb` punya satu tahun kosong di ujung. Jangan ditutupi dengan interpolasi.
+
+## 14. (isi saat analisis berjalan)
 
 Tambahkan keterbatasan yang kamu temukan sendiri selama pengerjaan — itu bagian paling
 bernilai dari dokumen ini.
