@@ -127,38 +127,149 @@ def ekstrak_tpak() -> pd.DataFrame:
     return _gabung_folder(DATA_RAW / "tpak", "tpak")
 
 
-def ekstrak_umk_dari_sk() -> pd.DataFrame:
-    """Ekstrak tabel UMK dari PDF SK Gubernur di data/raw/umk/.
+def ekstrak_umk() -> pd.DataFrame:
+    """Semua file UMK di data/raw/umk/ -> satu panel long.
 
     Kolom keluaran: kode_wilayah, nama_wilayah, tahun, **umk_nominal**.
 
-    PERINGATAN: nama file memakai TAHUN BERLAKU, bukan tahun terbit SK.
-    SK terbit November tahun sebelumnya. Salah di sini menggeser seluruh
-    seri UMK satu tahun, tanpa error apa pun.
+    Sumbernya tabel BPS 708 (`statistics-table/2`, id base64 `NzA4IzI=`),
+    tipe yang sama dengan TPT (64#2) dan TPAK (63#2). Formatnya karena itu
+    identik dan baca_csv_bps() dipakai tanpa perubahan — tidak ada ekstraksi
+    PDF untuk UMK. Lihat docs/sumber_data.md A4.
+
+    PERINGATAN: nama file memakai TAHUN BERLAKU. UMK tahun t ditetapkan lewat
+    SK yang terbit November tahun t-1. Kalau suatu saat kamu mengambil dari
+    SK Gubernur dan menamai filenya dengan tahun terbit, seluruh seri UMK
+    bergeser satu tahun tanpa error apa pun.
     """
-    raise NotImplementedError("Isi setelah PDF SK Gubernur terkumpul")
+    return _gabung_folder(DATA_RAW / "umk", "umk_nominal")
 
 
 def ekstrak_ihk() -> pd.DataFrame:
-    """IHK provinsi tahunan.
+    """Deflator provinsi tahunan, DIRANTAI dari laju inflasi tahun kalender.
 
-    Kolom keluaran: tahun, **ihk**. Tanpa kode_wilayah — ini tabel provinsi,
-    satu nilai per tahun, dan src/bersihkan.py memperlakukannya terpisah.
+    Masukan : data/raw/ihk/inflasi_jateng.csv  (tahun, inflasi_persen, ...)
+    Keluaran: tahun, **ihk**  dengan 2017 = 100
 
-    WAJIB: catat tahun dasar indeks. Kalau periode melewati pergantian tahun
-    dasar, seri harus disambung (splicing) dulu, bukan ditempel begitu saja.
+        ihk_2017 = 100
+        ihk_t    = ihk_(t-1) * (1 + inflasi_t / 100)
+
+    Tanpa kode_wilayah — ini seri provinsi, satu nilai per tahun, dan
+    src/bersihkan.py memperlakukannya terpisah lewat SUMBER_PROVINSI.
+
+    KENAPA DIRANTAI, BUKAN MEMAKAI LEVEL IHK DARI SUMBER
+    ----------------------------------------------------
+    Tahun dasar IHK berganti dua kali dalam 2017-2025, dan cakupannya ikut
+    berganti:
+
+        2017-2019  2012=100   gabungan 6 kota
+        2020-2023  2018=100   gabungan 6 kota
+        2024-2025  2022=100   provinsi
+
+    Level indeksnya karena itu tidak sebanding, dan penyambungan hanya
+    memperbaiki masalah tahun dasarnya. Merantai laju inflasi menghasilkan
+    indeks konsisten 2017=100 tanpa peduli basis sumbernya.
+
+    Kolom `inflasi_persen` adalah inflasi TAHUN KALENDER (Januari-Desember),
+    yang untuk bulan Desember identik dengan inflasi year-on-year. Jangan
+    dicampur dengan inflasi bulanan.
+
+    hitung_umk_riil() di src/gabung.py tidak perlu diubah — ia hanya butuh
+    kolom `ihk` yang konsisten antar tahun.
+
+    Lihat docs/sumber_data.md A5 dan docs/keterbatasan.md butir 11.
     """
-    raise NotImplementedError("Isi setelah file IHK terkumpul")
+    berkas = DATA_RAW / "ihk" / "inflasi_jateng.csv"
+    if not berkas.exists():
+        raise FileNotFoundError(f"{berkas} belum ada — lihat docs/sumber_data.md A5")
+
+    df = pd.read_csv(berkas)
+    for k in ("tahun", "inflasi_persen"):
+        if k not in df.columns:
+            raise ValueError(f"{berkas.name}: kolom '{k}' tidak ada")
+
+    df = df[["tahun", "inflasi_persen"]].dropna().sort_values("tahun")
+    df["tahun"] = df["tahun"].astype(int)
+
+    tahun = df["tahun"].tolist()
+    if tahun != list(range(tahun[0], tahun[-1] + 1)):
+        raise ValueError(
+            f"{berkas.name}: tahun bolong. Perantaian butuh tahun berurutan "
+            f"tanpa putus. Ada: {tahun}"
+        )
+
+    # Tahun pertama jadi dasar = 100. Laju inflasinya sendiri TIDAK dipakai:
+    # ia menggambarkan kenaikan dari tahun sebelumnya, yang di luar periode.
+    nilai, indeks = [], 100.0
+    for i, laju in enumerate(df["inflasi_persen"].astype(float)):
+        if i > 0:
+            indeks *= 1 + laju / 100
+        nilai.append(indeks)
+
+    hasil = pd.DataFrame({"tahun": tahun, "ihk": nilai})
+    print(f"  dirantai dari {berkas.name}: {tahun[0]}=100 -> "
+          f"{tahun[-1]}={nilai[-1]:.2f}")
+    return hasil
 
 
 def ekstrak_pdrb() -> pd.DataFrame:
-    """PDRB atas dasar harga KONSTAN (ADHK) + jumlah penduduk.
+    """PDRB per kapita atas dasar harga KONSTAN, dari dua folder sumber.
 
-    Kolom keluaran: kode_wilayah, nama_wilayah, tahun, **pdrb_per_kapita**.
+    Masukan:
+        data/raw/pdrb/      PDRB ADHK total, satuan JUTA RUPIAH   (tabel 1741#2)
+        data/raw/penduduk/  jumlah penduduk, satuan JIWA          (tabel 2288#2)
 
-    Jangan tertukar dengan ADHB (harga berlaku) — ADHB mengandung inflasi.
+    Keluaran: kode_wilayah, nama_wilayah, tahun, pdrb_adhk_juta,
+              penduduk, **pdrb_per_kapita**
+
+        pdrb_per_kapita = pdrb_adhk_juta * 1_000_000 / penduduk
+
+    SATUAN ITU YANG PALING MUDAH SALAH. PDRB terbit dalam juta rupiah dan
+    penduduk dalam jiwa. Lupa mengalikan sejuta menghasilkan PDRB per kapita
+    sekitar Rp 50 - bukan Rp 50 juta - dan tidak ada yang error. Karena itu
+    ada pemeriksaan rentang di bawah.
+
+    JANGAN memakai tabel "PDRB per kapita" yang sudah jadi di BPS: yang
+    tersedia atas dasar harga BERLAKU (ADHB), mengandung inflasi, dan
+    dilarang docs/kamus_data.md butir 3.6.
+
+    Dua folder terpisah itu disengaja: _gabung_folder() membaca SEMUA *.csv
+    dalam satu folder sebagai satu variabel. Kalau PDRB dan penduduk
+    dicampur dalam satu folder, keduanya ditumpuk jadi satu kolom tanpa error.
+
+    Tahun yang hanya punya salah satu sumber dibuang (join inner) dan
+    selisihnya dilaporkan. PDRB kabupaten/kota hanya terbit sampai 2024
+    sementara penduduk sampai 2025 - lihat docs/keterbatasan.md butir 13.
     """
-    raise NotImplementedError("Isi setelah file PDRB terkumpul")
+    pdrb = _gabung_folder(DATA_RAW / "pdrb", "pdrb_adhk_juta")
+    penduduk = _gabung_folder(DATA_RAW / "penduduk", "penduduk")
+
+    hilang_pdrb = sorted(set(penduduk["tahun"]) - set(pdrb["tahun"]))
+    hilang_penduduk = sorted(set(pdrb["tahun"]) - set(penduduk["tahun"]))
+    if hilang_pdrb:
+        print(f"  tahun tanpa PDRB, dibuang: {hilang_pdrb}")
+    if hilang_penduduk:
+        print(f"  tahun tanpa penduduk, dibuang: {hilang_penduduk}")
+
+    df = pdrb.merge(
+        penduduk[["kode_wilayah", "tahun", "penduduk"]],
+        on=["kode_wilayah", "tahun"], how="inner", validate="one_to_one",
+    )
+    df["pdrb_per_kapita"] = df["pdrb_adhk_juta"] * 1_000_000 / df["penduduk"]
+
+    # Pemeriksaan satuan. PDRB per kapita kabupaten/kota di Jawa Tengah ada
+    # di kisaran belasan sampai ratusan juta rupiah per tahun. Di luar itu,
+    # satuan sumbernya berubah - berhenti, jangan diteruskan.
+    wilayah = df[df["kode_wilayah"] != "3300"]
+    lo, hi = wilayah["pdrb_per_kapita"].min(), wilayah["pdrb_per_kapita"].max()
+    if not (5e6 < lo and hi < 5e8):
+        raise ValueError(
+            f"pdrb_per_kapita di luar rentang masuk akal: Rp {lo:,.0f} - "
+            f"Rp {hi:,.0f} per tahun. Periksa satuan sumber: PDRB harus juta "
+            "rupiah, penduduk harus jiwa."
+        )
+    print(f"  pdrb_per_kapita: Rp {lo/1e6:.1f} juta - Rp {hi/1e6:.1f} juta per tahun")
+    return df
 
 
 def main() -> int:
@@ -166,7 +277,7 @@ def main() -> int:
     tahapan = {
         "tpt": ekstrak_tpt,
         "tpak": ekstrak_tpak,
-        "umk": ekstrak_umk_dari_sk,
+        "umk": ekstrak_umk,
         "ihk": ekstrak_ihk,
         "pdrb": ekstrak_pdrb,
     }
