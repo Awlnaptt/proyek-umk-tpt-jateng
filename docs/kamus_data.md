@@ -53,9 +53,11 @@ Kolom `nama_wilayah` boleh disimpan untuk keperluan tampilan, **tetapi tidak per
 ### 3.2 `ihk`
 | Atribut | Isi |
 |---|---|
-| Definisi | Indeks Harga Konsumen |
-| Satuan | Indeks (tahun dasar perlu disamakan) |
-| Sumber | BPS |
+| Definisi | Indeks Harga Konsumen, **dirantai sendiri dari laju inflasi tahunan** |
+| Satuan | Indeks, 2017=100 |
+| Cara dibangun | `ihk_2017 = 100`, lalu `ihk_t = ihk_(t-1) * (1 + inflasi_t/100)`. Dikerjakan di `ekstrak_ihk()`. Yang diunduh adalah sembilan angka laju inflasi, bukan level indeks. |
+| Kenapa begitu | Tahun dasar IHK berganti dua kali dalam 2017–2025, **dan** cakupannya berganti dari "gabungan 6 kota" ke "provinsi". Merantai laju inflasi menghindari masalah tahun dasar sepenuhnya. Lihat `keterbatasan.md` butir 11. |
+| Sumber | BPS Jateng, publikasi IHK & Inflasi tahunan — lihat `sumber_data.md` A5 |
 | **Masalah cakupan** | IHK hanya dihitung untuk sebagian kota IHK di Jawa Tengah, bukan untuk 35 kabupaten/kota. Jadi deflator per-daerah **tidak tersedia lengkap**. |
 | Keputusan yang diambil | Gunakan **IHK Provinsi Jawa Tengah** sebagai deflator tunggal untuk semua daerah. Konsekuensinya: perbedaan inflasi antar daerah diabaikan. Ini keterbatasan, bukan asumsi netral — wajib ditulis di `keterbatasan.md`. |
 | Catatan | BPS pernah mengubah tahun dasar IHK. Kalau periodemu melewati perubahan tahun dasar, seri harus disambung (*splicing*) dulu, bukan ditempel begitu saja. |
