@@ -77,9 +77,10 @@ dari rata-rata tahun di sekitarnya adalah fabrikasi data.
 
 | Variabel | Status | Catatan |
 |---|---|---|
-| TPT | ✅ 2015, 2017–2025 | Unduhan CSV resmi BPS |
-| TPAK | ⬜ belum | Tabel A2 |
-| UMK | ⬜ belum | SK Gubernur / API BPS |
-| IHK | ⬜ belum | Tahun dasar harus dicatat |
-| PDRB ADHK | ⬜ belum | Jangan tertukar dengan ADHB |
-| GeoJSON | ⬜ belum | Untuk peta |
+| TPT | ✅ 2015, 2017–2025 | Unduhan CSV resmi BPS, 10 file |
+| TPAK | ✅ 2017–2025 | Tabel A2, 9 file CSV |
+| UMK | ✅ 2016–2025 | Tabel BPS 708, 10 CSV. 2016 tersimpan tetapi tidak dipakai |
+| Deflator | ✅ 2017–2025 | 9 laju inflasi tahun kalender, dirantai jadi indeks 2017=100 |
+| PDRB ADHK | ✅ 2017–2023 | Per kapita dihitung dari PDRB ADHK (juta rupiah) ÷ penduduk (jiwa). 2024 belum diambil, 2025 tidak tersedia — `keterbatasan.md` butir 13 |
+| Penduduk | ✅ 2017–2025 | ⚠️ patahan sensus 2020, `keterbatasan.md` butir 12 |
+| GeoJSON | ⬜ belum | Peta. Periksa dulu apakah propertinya memuat kode BPS 4 digit |
