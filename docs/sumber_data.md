@@ -76,10 +76,22 @@ dari SK, yang masuk panel adalah versi BPS.
 
 Harga itu dibayar murah dengan **memeriksa dua tahun saja**, bukan sembilan:
 
-| Berlaku | SK | PDF |
-|---|---|---|
-| 2024 | 561/57 Th 2023 | [JDIH](https://jdih.jatengprov.go.id/produk_hukum/kepgub/SK_561-57_th_2023.pdf) · [cermin jatengprov](https://jatengprov.go.id/wp-content/uploads/2023/11/SK-UMK-Jateng-2024.pdf) |
-| 2025 | 561/45 Th 2024 | [JDIH](https://jdih.jatengprov.go.id/produk_hukum/kepgub/sk_561-45_th_2024.pdf) · [halaman detail](https://jdih.jatengprov.go.id/inventarisasi-hukum/detail/kepgub_561-45_th_2024) |
+| Berlaku | SK | PDF | Hasil pencocokan |
+|---|---|---|---|
+| 2024 | 561/57 Th 2023 | [JDIH](https://jdih.jatengprov.go.id/produk_hukum/kepgub/SK_561-57_th_2023.pdf) · [cermin](https://jatengprov.go.id/wp-content/uploads/2023/11/SK-UMK-Jateng-2024.pdf) | ⚠️ **1 selisih** — Klaten, tabel BPS salah |
+| 2025 | 561/45 Th 2024 | [JDIH](https://jdih.jatengprov.go.id/produk_hukum/kepgub/sk_561-45_th_2024.pdf) · [detail](https://jdih.jatengprov.go.id/inventarisasi-hukum/detail/kepgub_561-45_th_2024) | ✅ nol selisih (35/35) |
+
+**✅ VERIFIKASI SELESAI (2026-11-05).** Kedua PDF dibuka, judulnya diperiksa memuat
+"35 Kabupaten/Kota", dan ke-35 nilainya dicocokkan satu per satu.
+
+- **2025: nol selisih.** SK mencantumkan sen (mis. Kebumen Rp2.259.873,55), BPS
+  membulatkan ke rupiah (2.259.874). Pembulatan BPS benar.
+- **2024: satu selisih.** Kabupaten Klaten — BPS 2.224.012 vs SK **2.244.012**,
+  digit tertukar. Nilai SK yang dipakai; buktinya ada di `log_unduhan.md`, dan
+  koreksinya di `data/raw/umk_koreksi/koreksi_umk.csv` tanpa mengubah berkas mentah.
+
+Temuan ini membenarkan keputusan di jebakan #5 `kamus_data.md`: memilih satu sumber
+otoritatif dan mencocokkannya, bukan memakai sumber yang paling mudah saja.
 
 Kalau nol selisih di dua tahun itu, seri BPS dipakai apa adanya dan selesai. Kalau ada
 selisih, catat besarnya di `log_unduhan.md`, tulis di `keterbatasan.md`, lalu putuskan
@@ -120,33 +132,40 @@ Sembilan angka.
 `tahun, inflasi_persen, sumber_url, cakupan, tahun_dasar_sumber`.
 Tiga kolom terakhir wajib — itu bukti yang dikutip di `keterbatasan.md`.
 
-#### Sembilan tautan, satu angka per tautan
+#### ✅ SELESAI — sembilan angka, semuanya dari BPS
 
-**Tidak ada yang diunduh di sini.** Buka tiap halaman, cari angka inflasi tahun
-kalender (Januari–Desember) di dalamnya, ketik ke CSV. Di rilis bulan Desember,
-"inflasi tahun kalender" dan "inflasi year-on-year" adalah angka yang sama.
+Tersimpan di `data/raw/ihk/inflasi_jateng.csv` dengan `sumber_url` per baris.
+Angka inflasi tahun kalender (Januari–Desember); untuk bulan Desember identik
+dengan inflasi year-on-year.
 
-| Tahun | Tautan rilis |
-|---|---|
-| 2017 | https://jateng.bps.go.id/en/pressrelease/2018/01/02/970/laju-inflasi-tahun-kalender-2017-jawa-tengah-sebesar-3-71-persen.html |
-| 2018 | https://jateng.bps.go.id/en/pressrelease/2019/01/02/1058/desember-2018-di-jawa-tengah-terjadi-inflasi-sebesar-0-44-persen-dengan-indeks-harga-konsumen--ihk---sebesar--132-98.html |
-| 2019 | https://jateng.bps.go.id/en/pressrelease/2020/01/02/1143/pada-bulan-desember-2019-jawa-tengah-inflasi-sebesar-0-45-persen.html |
-| 2020 | https://jateng.bps.go.id/en/pressrelease/2021/01/04/1231/desember-2020-jawa-tengah-mengalami-inflasi-sebesar-0-46-persen--sehingga-inflasi-tahun-2020-mencapai-1-56-persen.html |
-| 2021 | https://jateng.bps.go.id/en/pressrelease/2022/01/03/1312/perkembangan-indeks-harga-konsumen-jawa-tengah-desember-2021.html |
-| 2022 | https://jateng.bps.go.id/en/pressrelease/2023/01/02/1387/perkembangan-indeks-harga-konsumen-gabungan-enam-kota-di-jawa-tengah-desember-2022.html |
-| 2023 | https://wonosobokab.bps.go.id/id/pressrelease/2024/01/03/267/perkembangan-indeks-harga-konsumen--inflasi-jawa-tengah-desember-2023.html |
-| 2024 | https://jateng.bps.go.id/en/pressrelease/2025/01/02/1545/perkembangan-indeks-harga-konsumen-provinsi-jawa-tengah-desember-2024.html |
-| 2025 | https://jateng.bps.go.id/id/publication/2026/03/17/6921f9f21755b425e4a14628/indeks-harga-konsumen-dan-inflasi-provinsi-jawa-tengah--2022100--2025.html |
+| Tahun | Inflasi | Sumber |
+|---|---|---|
+| 2017 | **3,71%** | [sumber](https://jateng.bps.go.id/en/pressrelease/2018/01/02/970/laju-inflasi-tahun-kalender-2017-jawa-tengah-sebesar-3-71-persen.html) |
+| 2018 | **2,82%** | [sumber](https://jateng.bps.go.id/en/pressrelease/2019/01/02/1058/desember-2018-di-jawa-tengah-terjadi-inflasi-sebesar-0-44-persen-dengan-indeks-harga-konsumen--ihk---sebesar--132-98.html) |
+| 2019 | **2,81%** | [sumber](https://jateng.bps.go.id/en/pressrelease/2020/01/02/1143/pada-bulan-desember-2019-jawa-tengah-inflasi-sebesar-0-45-persen.html) |
+| 2020 | **1,56%** | [sumber](https://jateng.bps.go.id/en/pressrelease/2021/01/04/1231/desember-2020-jawa-tengah-mengalami-inflasi-sebesar-0-46-persen--sehingga-inflasi-tahun-2020-mencapai-1-56-persen.html) |
+| 2021 | **1,70%** | [sumber](https://jateng.bps.go.id/en/pressrelease/2022/01/03/1312/perkembangan-indeks-harga-konsumen-jawa-tengah-desember-2021.html) |
+| 2022 | **5,63%** | [sumber](https://pekalongankota.bps.go.id/en/pressrelease/2023/01/02/302/perkembangan-indeks-harga-konsumen-dan-inflasi-di-provinsi-jawa-tengah-desember-2022-.html) |
+| 2023 | **2,89%** | [sumber](https://wonosobokab.bps.go.id/en/pressrelease/2024/01/03/267/perkembangan-indeks-harga-konsumen--inflasi-jawa-tengah-desember-2023.html) |
+| 2024 | **1,67%** | [sumber](https://purworejokab.bps.go.id/en/pressrelease/2025/01/02/208/perkembangan-indeks-harga-konsumen-provinsi-jawa-tengah-desember-2024.html) |
+| 2025 | **2,72%** | [sumber](https://jateng.bps.go.id/id/publication/2026/03/17/6921f9f21755b425e4a14628/indeks-harga-konsumen-dan-inflasi-provinsi-jawa-tengah--2022100--2025.html) |
 
-Catatan tiap baris:
+Semua berstatus `terbit` — tidak ada yang dihitung sendiri. Dua di antaranya
+(2019 dan 2021) semula kuhitung dari rasio IHK Desember lalu dikonfirmasi ke rilis
+aslinya: 2021 cocok persis (1,70%), 2019 ternyata **2,81%** bukan 2,80% — selisih
+0,01 pp dari pembulatan level IHK yang diterbitkan. Itu sebabnya angka hitungan
+sendiri tidak boleh dibiarkan tanpa konfirmasi.
 
-- **2017 dan 2020** angkanya sudah ada di judul tautannya: **3,71%** dan **1,56%**.
-  Tetap buka halamannya untuk memastikan.
-- **2023** dilayani dari situs BPS Wonosobo. Isinya rilis provinsi yang sama — situs
-  BPS kabupaten mencerminkan rilis provinsi. Kalau mau versi jateng.bps.go.id, cari di
-  arsip rilis bulan Januari 2024.
-- **2025** belum ada rilis Desember-nya di hasil pencarian, jadi dipakai publikasi
-  tahunannya. Angka inflasi 2025 ada di dalamnya.
+**Patahan yang terkonfirmasi dari datanya sendiri:**
+
+| Periode | Tahun dasar | Cakupan |
+|---|---|---|
+| 2017–2019 | 2012=100 | gabungan 6 kota |
+| 2020–2023 | 2018=100 | gabungan 6 kota |
+| 2024–2025 | 2022=100 | provinsi |
+
+IHK Desember 2019 = 136,71 lalu Desember 2020 = 105,51. Memakai level indeks langsung
+akan menghasilkan "deflasi 23%" di 2020. Perantaian laju inflasi menghindarinya.
 
 #### Kalau ada tautan yang mati
 
@@ -212,35 +231,34 @@ menghasilkan pertumbuhan +5,28% (2018), +5,23% (2019), **−2,63% (2020)**, +3,3
 (2021), +5,30% (2022), +4,99% (2023). Kontraksi 2020 hampir identik dengan angka resmi
 BPS, jadi datanya benar dan satuannya terbaca tepat.
 
-### A6a-lanjut. PDRB 2024 dan 2025 — ada, tapi bukan di tabel statistik ⚠️
+### A6a-lanjut. PDRB 2024 ✅ didapat lewat laju pertumbuhan
 
-Tabel 1741 berhenti di 2023, tetapi datanya **terbit lewat jalur publikasi**:
+Tabel 1741 berhenti di 2023. Angka 2024 terbit di
+[Tinjauan PDRB Kabupaten/Kota se-Jawa Tengah Menurut Lapangan Usaha 2024](https://jateng.bps.go.id/id/publication/2025/08/27/576dc2c1a8fcc3203233f8a3/tinjauan-pdrb-kabupatenkota-se-jawa-tengah-menurut-lapangan-usaha-2024.html)
+(terbit 27 Agu 2025) — tetapi **lampiran level ADHK-nya berupa gambar**, tidak bisa
+diurai sebagai teks. Yang bisa diurai adalah **Tabel 2.5 Pertumbuhan Ekonomi
+Kabupaten/Kota**, halaman 20.
 
-| Tahun | Ketersediaan | Sumber |
-|---|---|---|
-| **2024** | ✅ ada, satu publikasi untuk 35 kab/kota | [Tinjauan PDRB Kabupaten/Kota se-Jawa Tengah Menurut Lapangan Usaha 2024](https://jateng.bps.go.id/id/publication/2025/08/27/576dc2c1a8fcc3203233f8a3/tinjauan-pdrb-kabupatenkota-se-jawa-tengah-menurut-lapangan-usaha-2024.html) (terbit 27 Agu 2025) |
-| **2025** | ⚠️ ada, tetapi hanya per kabupaten — 35 publikasi terpisah | Pola: "PDRB Kabupaten X Menurut Lapangan Usaha 2021–2025", terbit sekitar April 2026 di situs BPS masing-masing kabupaten |
+Jadi level 2024 dirantai dari level 2023 yang sudah terverifikasi:
 
-Versi provinsi untuk 2025 (Tinjauan 2025) belum terbit saat dokumen ini dibuat
-[Kemungkinan Besar]. Pola terbitnya: data 2022 → Sep 2023, data 2023 → Agu 2024,
-data 2024 → Agu 2025. Jadi Tinjauan 2025 kemungkinan menyusul; **cek berkala**.
+```
+pdrb[2024] = pdrb[2023] × (1 + laju_2024 / 100)
+```
 
-**Keputusan yang diambil: PDRB berhenti di 2024.** Alasannya ada tiga, dan semuanya
-harus dicatat di `keterbatasan.md`:
+- Laju per kabupaten tersimpan di `data/raw/pdrb_laju/laju_pdrb_2024.csv`, lengkap
+  dengan sumbernya per baris.
+- Perantaiannya dikerjakan `_rantai_pdrb_dari_laju()` di `src/ekstrak.py`, yang
+  mencetak `TURUNAN 2024` saat jalan supaya tidak ada yang lupa bahwa ini bukan
+  angka unduhan.
+- **Validasi:** pertumbuhan agregat 35 kabupaten/kota hasil perantaian = **4,77%**,
+  sama dengan baris "35 Kab/Kota" di Tabel 2.5 — selisih 0,004 pp.
 
-1. `pdrb_per_kapita` adalah **variabel konteks**, bukan outcome maupun variabel
-   penjelas utama. TPT, TPAK, dan UMK tetap lengkap 2017–2025.
-2. Mengambil 2025 berarti 35 PDF terpisah dari 35 situs BPS kabupaten. Biaya besar
-   untuk satu tahun variabel kontrol.
-3. Variabel ini sudah punya cacat lebih serius — patahan penduduk 2020, lihat
-   `keterbatasan.md`. Melengkapi 2025 tidak memperbaiki itu.
+Tabel 2.5 juga memberi validasi silang untuk data level yang sudah ada: laju agregat
+−2,63 (2020), 3,36 (2021), 5,30 (2022), 4,99 (2023) cocok persis dengan yang dihitung
+dari file level 2017–2023. [Pasti]
 
-Ambil 2024 dari satu publikasi Tinjauan di atas (PDF, pakai `pdfplumber` yang sudah ada
-di `requirements.txt`), biarkan 2025 kosong, dan catat alasannya.
-
-⚠️ **Periksa tahun dasar publikasi Tinjauan 2024.** Tabel 1741 bertanda "Seri 2010".
-Kalau publikasi 2024 memakai tahun dasar berbeda, angkanya tidak sebanding dan
-**jangan ditempel** — masalahnya sama persis dengan IHK di A5.
+**2025 tidak diambil.** Hanya terbit sebagai 35 publikasi per kabupaten yang terpisah.
+Lihat `keterbatasan.md` butir 13.
 
 ### A6b. Jumlah penduduk menurut Kabupaten/Kota ✅ 2017–2025
 *(`statistics-table/2`, id `2288#2` — parser yang sama)*
@@ -304,11 +322,33 @@ Kalau publikasi 2024 memakai tahun dasar berbeda, angkanya tidak sebanding dan
   Juni 2023. File dipecah per 45 MB. Unduh satuan lewat https://batas-admin.geoit.dev/
 - **Alternatif:** https://github.com/wabiwabo/geojson-political-indonesia
 - **Simpan sebagai:** `data/raw/geo/kabkota_jateng.geojson`
-- **PERIKSA PERTAMA, sebelum apa pun:** apakah properti GeoJSON-nya memuat **kode BPS
-  4 digit**. README repo kandidat utama tidak menyebutkan nama propertinya, jadi ini
-  belum dipastikan. Kalau kodenya tidak ada, buat tabel pemetaan manual ke
-  `kode_wilayah` — **jangan memaksakan join berbasis nama.** "Kabupaten Semarang" dan
-  "Kota Semarang" adalah dua wilayah berbeda, dan join nama akan menyatukannya diam-diam.
+**✅ SELESAI (2026-11-05).** Tersimpan di `data/raw/geo/kabkota_jateng.geojson`,
+**1,20 MB**, 35 fitur, properti `kode_wilayah` + `nama_wilayah`.
+
+Yang ditemukan saat memeriksanya:
+
+- Kode wilayah ada, tetapi **memakai titik**: `"33.01"`, bukan `"3301"`. Join langsung
+  menghasilkan nol kecocokan — tanpa error, hanya peta kosong. Setelah titiknya
+  dibuang, ke-35 kode cocok persis dengan master.
+- **Join nama akan gagal.** Sumbernya menulis `"Cilacap"`, bukan `"Kabupaten Cilacap"`,
+  dan `"Semarang"` tanpa awalan tidak bisa dibedakan antara Kabupaten Semarang (3322)
+  dan Kota Semarang (3374). `nama_wilayah` di keluaran diambil dari master.
+- Nama properti berbeda antar sumber: shapefile memakai `KODE_KK`, unduhan geoit.dev
+  memakai `kode_kk`. `src/siapkan_geo.py` menerima keduanya.
+
+**Pengecilan berkas: 12,1 MB → 1,20 MB** (337.807 → 71.336 titik). Caranya
+**membulatkan koordinat ke 3 desimal (~111 m), bukan menyederhanakan garis.**
+Penyederhanaan garis memproses tiap poligon sendiri-sendiri sehingga dua kabupaten
+yang berbatasan bisa kehilangan titik berbeda di batas bersamanya — hasilnya celah.
+Pembulatan tidak punya masalah itu: titik yang sama dibulatkan ke nilai yang sama.
+
+Dijalankan dengan:
+```
+python src/siapkan_geo.py "<path>/Provinsi Jawa Tengah-KAB_KOTA.geojson"
+```
+
+Shapefile 340 MB se-Indonesia di repo Alf-Anas tidak dipakai. Unduhan GeoJSON
+per provinsi dari https://batas-admin.geoit.dev/ jauh lebih ringan.
 
 ---
 
