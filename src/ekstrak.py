@@ -127,6 +127,58 @@ def ekstrak_tpak() -> pd.DataFrame:
     return _gabung_folder(DATA_RAW / "tpak", "tpak")
 
 
+def _terapkan_koreksi(umk: pd.DataFrame) -> pd.DataFrame:
+    """Terapkan koreksi nilai UMK dari data/raw/umk_koreksi/*.csv.
+
+    Kolom: kode_wilayah, tahun, nilai_bps, nilai_dipakai, alasan, sumber
+
+    Tabel BPS adalah penerbit ulang; SK Gubernur yang menetapkan. Kalau
+    keduanya berbeda, SK yang menang — keputusan itu ada di
+    docs/kamus_data.md jebakan #5. Koreksi disimpan sebagai berkas terpisah
+    supaya unduhan mentah di data/raw/umk/ TIDAK PERNAH diubah: berkas mentah
+    harus tetap sama persis dengan yang diunduh dari BPS, supaya siapa pun
+    bisa mengulang unduhan dan mencocokkannya.
+
+    Tiap koreksi wajib menyertakan `nilai_bps` dan `alasan`. Tanpa keduanya,
+    koreksi tidak bisa diaudit dan jadi sama saja dengan mengarang angka.
+
+    Setiap koreksi dicetak saat pipeline jalan. Kalau nilai BPS di berkas
+    mentah tidak lagi sama dengan `nilai_bps` yang dicatat, berarti BPS sudah
+    memperbaiki tabelnya — koreksi dibatalkan dan diberi peringatan, bukan
+    dipaksakan.
+    """
+    folder = DATA_RAW / "umk_koreksi"
+    berkas = sorted(folder.glob("*.csv")) if folder.exists() else []
+    if not berkas:
+        return umk
+
+    kor = pd.concat([pd.read_csv(b, dtype={"kode_wilayah": str}) for b in berkas],
+                    ignore_index=True)
+    for k in ("kode_wilayah", "tahun", "nilai_bps", "nilai_dipakai", "alasan"):
+        if k not in kor.columns:
+            raise ValueError(f"data/raw/umk_koreksi: kolom '{k}' tidak ada")
+
+    hasil = umk.copy()
+    for _, r in kor.iterrows():
+        pilih = (hasil["kode_wilayah"] == r["kode_wilayah"]) & \
+                (hasil["tahun"] == int(r["tahun"]))
+        if not pilih.any():
+            print(f"  koreksi dilewati: {r['kode_wilayah']}/{r['tahun']} "
+                  "tidak ada di data mentah")
+            continue
+        sekarang = float(hasil.loc[pilih, "umk_nominal"].iloc[0])
+        if abs(sekarang - float(r["nilai_bps"])) > 0.5:
+            print(f"  PERINGATAN koreksi {r['kode_wilayah']}/{r['tahun']} DIBATALKAN: "
+                  f"nilai mentah sekarang {sekarang:,.0f}, bukan "
+                  f"{float(r['nilai_bps']):,.0f} seperti saat koreksi dicatat. "
+                  "BPS kemungkinan sudah memperbaiki tabelnya — periksa manual.")
+            continue
+        hasil.loc[pilih, "umk_nominal"] = float(r["nilai_dipakai"])
+        print(f"  KOREKSI {r['kode_wilayah']}/{r['tahun']}: "
+              f"{sekarang:,.0f} -> {float(r['nilai_dipakai']):,.0f} (sumber: SK Gubernur)")
+    return hasil
+
+
 def ekstrak_umk() -> pd.DataFrame:
     """Semua file UMK di data/raw/umk/ -> satu panel long.
 
@@ -142,7 +194,7 @@ def ekstrak_umk() -> pd.DataFrame:
     SK Gubernur dan menamai filenya dengan tahun terbit, seluruh seri UMK
     bergeser satu tahun tanpa error apa pun.
     """
-    return _gabung_folder(DATA_RAW / "umk", "umk_nominal")
+    return _terapkan_koreksi(_gabung_folder(DATA_RAW / "umk", "umk_nominal"))
 
 
 def ekstrak_ihk() -> pd.DataFrame:
@@ -212,6 +264,70 @@ def ekstrak_ihk() -> pd.DataFrame:
     return hasil
 
 
+def _rantai_pdrb_dari_laju(pdrb: pd.DataFrame) -> pd.DataFrame:
+    """Tambah tahun PDRB yang hanya terbit sebagai LAJU PERTUMBUHAN, bukan level.
+
+    Masukan opsional: data/raw/pdrb_laju/*.csv dengan kolom
+        kode_wilayah, tahun, laju_persen, sumber
+
+        pdrb[t] = pdrb[t-1] * (1 + laju[t] / 100)
+
+    Kenapa perlu. Tabel statistik BPS 1741 berhenti di 2023. Angka 2024 memang
+    terbit, tetapi di dalam publikasi "Tinjauan PDRB Kabupaten/Kota se-Jawa
+    Tengah Menurut Lapangan Usaha 2024" — dan lampiran level ADHK-nya berupa
+    gambar, tidak bisa diurai sebagai teks. Yang bisa diurai adalah Tabel 2.5,
+    laju pertumbuhan ekonomi per kabupaten/kota. Dari laju itu level 2024
+    dihitung ulang terhadap level 2023 yang sudah terverifikasi.
+
+    Hasilnya BUKAN angka unduhan. Ia turunan, dan harus disebut turunan di mana
+    pun dilaporkan. Lihat docs/keterbatasan.md butir 13.
+
+    Validasi yang sudah lolos: pertumbuhan agregat 35 kabupaten/kota yang
+    dihasilkan perantaian ini 4,77 persen, sama dengan baris "35 Kab/Kota"
+    di Tabel 2.5 publikasi yang sama (selisih 0,004 poin persen).
+
+    Folder dipisah dari data/raw/pdrb/ dengan sengaja: _gabung_folder() membaca
+    semua *.csv dalam satu folder sebagai satu variabel berformat tabel BPS,
+    dan berkas laju ini bukan tabel BPS.
+    """
+    folder = DATA_RAW / "pdrb_laju"
+    berkas = sorted(folder.glob("*.csv")) if folder.exists() else []
+    if not berkas:
+        return pdrb
+
+    laju = pd.concat([pd.read_csv(b, dtype={"kode_wilayah": str}) for b in berkas],
+                     ignore_index=True)
+    for k in ("kode_wilayah", "tahun", "laju_persen"):
+        if k not in laju.columns:
+            raise ValueError(f"data/raw/pdrb_laju: kolom '{k}' tidak ada")
+    laju["tahun"] = laju["tahun"].astype(int)
+
+    hasil = pdrb.copy()
+    for tahun in sorted(laju["tahun"].unique()):
+        if tahun in set(hasil["tahun"]):
+            print(f"  laju {tahun} dilewati: level {tahun} sudah ada dari sumber")
+            continue
+        dasar = hasil[hasil["tahun"] == tahun - 1]
+        if dasar.empty:
+            print(f"  laju {tahun} dilewati: level {tahun - 1} tidak ada sebagai dasar")
+            continue
+        g = laju[laju["tahun"] == tahun][["kode_wilayah", "laju_persen"]]
+        baru = dasar.merge(g, on="kode_wilayah", how="inner", validate="one_to_one")
+        if len(baru) != len(dasar):
+            raise ValueError(
+                f"laju {tahun}: {len(baru)} wilayah cocok dari {len(dasar)} yang "
+                "ada di tahun dasar. Kode wilayah tidak lengkap."
+            )
+        baru["pdrb_adhk_juta"] = baru["pdrb_adhk_juta"] * (1 + baru["laju_persen"] / 100)
+        baru["tahun"] = tahun
+        agregat = (baru["pdrb_adhk_juta"].sum() / dasar["pdrb_adhk_juta"].sum() - 1) * 100
+        print(f"  TURUNAN {tahun}: dirantai dari {tahun - 1} memakai laju "
+              f"pertumbuhan, agregat {agregat:+.2f}%")
+        hasil = pd.concat([hasil, baru.drop(columns="laju_persen")], ignore_index=True)
+
+    return hasil.sort_values(["kode_wilayah", "tahun"]).reset_index(drop=True)
+
+
 def ekstrak_pdrb() -> pd.DataFrame:
     """PDRB per kapita atas dasar harga KONSTAN, dari dua folder sumber.
 
@@ -242,6 +358,7 @@ def ekstrak_pdrb() -> pd.DataFrame:
     sementara penduduk sampai 2025 - lihat docs/keterbatasan.md butir 13.
     """
     pdrb = _gabung_folder(DATA_RAW / "pdrb", "pdrb_adhk_juta")
+    pdrb = _rantai_pdrb_dari_laju(pdrb)
     penduduk = _gabung_folder(DATA_RAW / "penduduk", "penduduk")
 
     hilang_pdrb = sorted(set(penduduk["tahun"]) - set(pdrb["tahun"]))
