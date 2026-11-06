@@ -5,12 +5,34 @@ data/raw/*
 data/interim/*
 data/processed/*
 
-# Tapi struktur foldernya tetap dipertahankan:
+# Struktur folder tetap dipertahankan. Dua baris, dan urutannya penting:
+# git TIDAK BISA mengecualikan file di dalam folder yang sudah diabaikan, jadi
+# subfoldernya harus dibuka dulu (!data/raw/*/) sebelum isinya ditutup lagi
+# (data/raw/*/*). Tanpa baris kedua, membuka subfolder membuat SELURUH CSV
+# mentah ikut ter-commit — tanpa peringatan apa pun dari git.
 !data/raw/*/
+data/raw/*/*
 !data/**/.gitkeep
 
-# Pengecualian: file master kecil yang dibuat manual BOLEH di-commit
+# PENGECUALIAN. Empat file ini di-commit, masing-masing dengan alasannya.
+
+# 1. Master wilayah: dibuat manual, kecil, semua join bergantung padanya.
 !data/raw/master/kode_wilayah_jateng.csv
+
+# 2. Koreksi UMK: dibuat manual, TIDAK bisa diunduh ulang dari mana pun.
+#    Tanpa file ini, koreksi Klaten 2024 hilang saat repo di-clone dan panel
+#    yang dihasilkan berbeda dari panel yang dipakai di docs/temuan.md —
+#    tanpa error, karena _terapkan_koreksi() hanya membaca folder yang ada.
+!data/raw/umk_koreksi/*.csv
+
+# 3. GeoJSON hasil olahan: 1,2 MB, turunan dari unduhan 12 MB yang tidak
+#    di-commit. Tanpa ini peta di dashboard tidak bisa dirender sama sekali,
+#    dan sumbernya tidak bisa dibangun ulang tanpa mengunduh lagi.
+!data/raw/geo/kabkota_jateng.geojson
+
+# 4. Hasil deteksi: 9 KB, bukti hasil yang bisa dibaca langsung di GitHub
+#    tanpa menjalankan pipeline. Panel penuh tetap tidak di-commit.
+!data/processed/hasil_outlier.csv
 
 # ---- Python ----
 __pycache__/
@@ -33,3 +55,6 @@ Thumbs.db
 # ---- Rahasia ----
 .env
 *.key
+
+# ---- Folder kerja ----
+Claude outputs/
