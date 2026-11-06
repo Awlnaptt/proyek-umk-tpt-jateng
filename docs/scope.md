@@ -71,7 +71,7 @@ dari rata-rata tahun di sekitarnya adalah fabrikasi data.
 ## Definisi "selesai"
 
 - [x] Repo bisa di-clone dan pipeline berjalan dari `data/raw/` sampai panel final
-- [x] Semua uji di `tests/` lolos — 122 tes
+- [x] Semua uji di `tests/` lolos — 137 tes
 - [x] `keterbatasan.md` terisi — 16 butir
 - [x] Definisi outlier dikunci dan di-commit sebelum hasil dilihat
 - [x] Notebook eksplorasi dan analisis selesai
