@@ -53,8 +53,16 @@ streamlit run dashboard/app.py
 1. **`data/raw/` tidak pernah diedit manual.** Semua perubahan lewat skrip di `src/`.
 2. **Join selalu pakai `kode_wilayah` 4 digit**, tidak pernah nama daerah.
 3. **Isi `docs/log_unduhan.md` saat mengunduh**, bukan sesudahnya.
-4. **Bersihkan output notebook sebelum commit:**
-   `jupyter nbconvert --clear-output --inplace notebooks/*.ipynb`
+4. **Bersihkan output notebook sebelum commit.** Sebut nama filenya satu per satu:
+
+   ```
+   jupyter nbconvert --clear-output --inplace notebooks/01_eksplorasi.ipynb notebooks/02_analisis.ipynb
+   ```
+
+   Jangan pakai `notebooks/*.ipynb` di PowerShell: PowerShell tidak memperluas
+   tanda bintang untuk program eksternal, jadi jupyter akan mencari file yang
+   namanya benar-benar `*.ipynb` dan gagal. Di bash/WSL pola itu jalan, tetapi
+   nama eksplisit aman di dua-duanya.
 
 ## Sumber data
 
