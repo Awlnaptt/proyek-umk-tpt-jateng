@@ -1,10 +1,25 @@
+# Wajib — pipeline tidak jalan tanpa ini
 pandas>=2.0
 numpy>=1.24
-openpyxl>=3.1
-pdfplumber>=0.10
+
+# Ekstraksi dari sumber
+openpyxl>=3.1        # baca .xlsx
+pdfplumber>=0.10     # baca tabel dari PDF (publikasi PDRB, SK Gubernur)
+
+# Analisis & notebook
 matplotlib>=3.7
 seaborn>=0.13
-geopandas>=0.14
-streamlit>=1.30
 jupyter>=1.0
+
+# Dashboard
+streamlit>=1.30
+
+# Uji
 pytest>=7.4
+
+# Opsional — TIDAK dipakai pipeline mana pun.
+# src/siapkan_geo.py memproses GeoJSON dengan modul json bawaan Python, jadi
+# geopandas tidak diperlukan. Ia paling sering gagal dipasang di Windows karena
+# butuh GDAL. Pasang hanya kalau nanti butuh operasi geospasial yang sebenarnya
+# (reproyeksi, penyederhanaan garis, join spasial).
+# geopandas>=0.14
