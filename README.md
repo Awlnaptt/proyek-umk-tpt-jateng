@@ -19,7 +19,7 @@ yang sama (endogenitas). Lihat `docs/keterbatasan.md` sebelum menafsirkan hasil 
 
 ```
 proyek-umk-tpt-jateng/
-├── data/raw/          # unduhan asli, read-only, TIDAK di-commit
+├── data/raw/          # unduhan asli BPS, read-only, IKUT di-commit (65 KB)
 ├── data/interim/      # hasil parsing per sumber
 ├── data/processed/    # satu tabel panel final
 ├── notebooks/         # 01_eksplorasi.ipynb, 02_analisis.ipynb
@@ -35,16 +35,18 @@ proyek-umk-tpt-jateng/
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Unduh data sesuai docs/sumber_data.md ke data/raw/
-# 2. Jalankan pipeline:
+# Data mentah sudah ada di data/raw/, tidak perlu mengunduh apa pun.
+# (Kalau ingin mengunduh sendiri dari BPS: docs/sumber_data.md)
+
+# 1. Jalankan pipeline:
 python src/ekstrak.py
 python src/bersihkan.py
 python src/gabung.py
 
-# 3. Validasi
+# 2. Validasi
 pytest tests/
 
-# 4. Dashboard
+# 3. Dashboard
 streamlit run dashboard/app.py
 ```
 
