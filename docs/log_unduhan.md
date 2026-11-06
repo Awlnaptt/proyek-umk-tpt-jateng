@@ -14,52 +14,50 @@ itu satu-satunya daftar sumber. Dokumen ini hanya catatan apa yang **sudah** diu
 
 | Tanggal | Kode | Sumber | Tahun | Nama file | Periode Sakernas | Catatan |
 |---|---|---|---|---|---|---|
-| 2026-11-03 | A1 | BPS Jateng — Tabel Statistik TPT menurut Kabupaten/Kota | 2025 | `tpt_jateng_2025.csv` | BELUM DIPASTIKAN | Unduhan CSV resmi. Halaman menyatakan terakhir diperbarui 6 November 2025. Nilai dicocokkan dengan tampilan situs: nol selisih. |
-| 2026-11-03 | A1 | BPS Jateng — Tabel Statistik TPT menurut Kabupaten/Kota | 2015, 2017–2024 | `tpt_jateng_<tahun>.csv` | BELUM DIPASTIKAN | Sembilan file, diunduh satu per satu. Semua lolos parser: 35 kabupaten/kota per tahun, nol nilai kosong. |
-| 2026-11-03 | A2 | BPS Jateng — Tabel Statistik TPAK | 2017–2025 | `tpak_jateng_<tahun>.csv` | BELUM DIPASTIKAN | Sembilan file. Format identik dengan A1, parser yang sama dipakai tanpa perubahan. 2016 juga tidak tersedia di tabel ini. |
+| 2026-11-03 | A1 | BPS Jateng — Tabel Statistik TPT menurut Kabupaten/Kota | 2025 | `tpt_jateng_2025.csv` | **Agustus** | Unduhan CSV resmi. Halaman menyatakan terakhir diperbarui 6 November 2025. Nilai dicocokkan dengan tampilan situs: nol selisih. |
+| 2026-11-03 | A1 | BPS Jateng — Tabel Statistik TPT menurut Kabupaten/Kota | 2015, 2017–2024 | `tpt_jateng_<tahun>.csv` | **Agustus** | Sembilan file, diunduh satu per satu. Semua lolos parser: 35 kabupaten/kota per tahun, nol nilai kosong. |
+| 2026-11-03 | A2 | BPS Jateng — Tabel Statistik TPAK | 2017–2025 | `tpak_jateng_<tahun>.csv` | **Agustus** | Sembilan file. Format identik dengan A1, parser yang sama dipakai tanpa perubahan. 2016 juga tidak tersedia di tabel ini. |
 
 ---
 
 ## Daftar tunggu
 
-Centang saat selesai, lalu pindahkan barisnya ke tabel di atas dengan tanggalnya.
+### Tahap 1 — selesai
 
-### Tahap 1 — murah, buka blokir
+- [x] **GeoJSON** — `data/raw/geo/kabkota_jateng.geojson`, 1,20 MB, 35 fitur.
+      Kode wilayah di sumber memakai titik (`33.01`); dinormalkan oleh
+      `src/siapkan_geo.py`. Join ke panel cocok 35/35.
+- [ ] Periode Sakernas — PDF *Keadaan Angkatan Kerja Agustus 2024* sudah diunduh,
+      tinggal dibaca dan dicatat di bagian bawah dokumen ini
 
-- [ ] Periode Sakernas dipastikan — PDF *Keadaan Angkatan Kerja Agustus 2024* sudah
-      diunduh, tinggal dibaca
-- [ ] GeoJSON kab/kota — zip 1,24 GB sudah diunduh tetapi **belum diekstrak**. Itu
-      seluruh Indonesia, 4 level administrasi, 4 format. Ekstrak hanya `Kab_Kota`,
-      filter kode `33xx`, lalu hapus zip-nya. Periksa properti kode BPS 4 digit.
+### Tahap 2 — selesai
 
-### Tahap 2 — variabel inti
-
-- [x] **UMK 2016–2025** — tabel BPS 708, 10 CSV di `data/raw/umk/`. Terverifikasi:
-      350 baris, 35 wilayah, nol kosong, rentang Rp 1.341.000–3.454.827, satuan rupiah
-      per bulan (tertulis "(rupiah)" di judul tabel). Kota Semarang 2025 = Rp 3.454.827,
+- [x] **UMK 2016–2025** — 10 CSV, tabel BPS 708. Terverifikasi: 350 baris, 35 wilayah,
+      nol kosong, Rp 1.341.000–3.454.827, satuan rupiah per bulan. Kota Semarang 2025
       cocok dengan sumber independen; kenaikan 2024→2025 tepat 6,5%.
+- [x] **Deflator 2017–2025** — `data/raw/ihk/inflasi_jateng.csv`, 9 angka inflasi
+      tahun kalender, **semuanya berstatus terbit** dengan `sumber_url` per baris.
+      2019 dan 2021 semula dihitung dari rasio IHK lalu dikonfirmasi ke rilis BPS:
+      2021 cocok persis, 2019 ternyata 2,81% bukan 2,80%.
 - [ ] Verifikasi silang UMK 2024 ke SK 561/57 Th 2023 — PDF sudah diunduh
 - [ ] Verifikasi silang UMK 2025 ke SK 561/45 Th 2024 — PDF sudah diunduh
-- [ ] **Laju inflasi Jateng 2017–2025 — sembilan angka. SATU-SATUNYA PEMBLOKIR TERSISA.**
-      Tanpa ini `umk_riil` tidak bisa dihitung.
 
-### Tahap 3 — konteks
+### Tahap 3 — selesai
 
-- [x] **PDRB ADHK total 2017–2023** — 7 CSV di `data/raw/pdrb/`. Terverifikasi: 245 baris,
-      nol kosong, satuan Juta Rupiah. Total provinsi menghasilkan pertumbuhan
-      −2,63% (2020) yang cocok dengan angka resmi BPS.
-- [x] **Deflator** — `data/raw/ihk/inflasi_jateng.csv`, 9 angka inflasi tahun kalender
-      2017–2025. Tiga angka ditandai di kolom `status` sebagai belum dikonfirmasi:
-      2019 dan 2021 dihitung dari rasio IHK Desember, 2025 dari sumber berita.
-      Uji silang rasio IHK terhadap lima tahun yang angkanya terbit: selisih 0,00–0,01 pp.
-- [ ] PDRB 2024 dari publikasi Tinjauan (PDF). 2025 tidak diambil — lihat
-      `keterbatasan.md` butir 13.
-- [x] **Jumlah penduduk 2017–2025** — 9 CSV di `data/raw/penduduk/`. Terverifikasi:
-      315 baris setelah baris provinsi dibuang, nol kosong.
-      ⚠️ Ada patahan sensus di 2020, lihat `keterbatasan.md` butir 12.
+- [x] **PDRB ADHK 2017–2023** — 7 CSV level. Total provinsi menghasilkan pertumbuhan
+      −2,63% (2020), 3,36% (2021), 5,30% (2022), 4,99% (2023), cocok persis dengan
+      Tabel 2.5 publikasi Tinjauan PDRB 2024.
+- [x] **PDRB 2024 — TURUNAN, bukan unduhan.** Dirantai dari level 2023 memakai laju
+      pertumbuhan di `data/raw/pdrb_laju/laju_pdrb_2024.csv`. Agregat hasil perantaian
+      4,77%, sama dengan angka resmi (selisih 0,004 pp). Lihat `keterbatasan.md` 13.
+- [x] **Jumlah penduduk 2017–2025** — 9 CSV. ⚠️ patahan sensus, `keterbatasan.md` 12,
+      sekarang dikonfirmasi oleh teks BPS sendiri.
 - [ ] Publikasi pembanding BPS (B1) dibaca
 
----
+### Status pipeline
+
+Jalan penuh dari `data/raw/` sampai panel final: **315 baris, 2017–2025, validasi lolos,
+20 tes lolos.**
 
 ## Catatan wajib untuk tiap PDF SK Gubernur
 
@@ -85,17 +83,54 @@ dan barisnya harus tepat 35.
 
 ## Catatan pencocokan BPS vs SK Gubernur
 
-Isi setelah verifikasi silang dijalankan untuk 2024 dan 2025.
+**Keputusan sumber:** tabel BPS dipakai sebagai sumber utama, SK Gubernur sebagai
+penengah. Lihat `sumber_data.md` A4-v.
 
-**Keputusan sumber:** BPS dipakai sebagai sumber utama, SK Gubernur sebagai penengah.
-Lihat `sumber_data.md` A4-v untuk alasannya. Kalau ada selisih, catat besarnya di sini
-dan tulis di `keterbatasan.md` — jangan diam-diam mengganti satu angka.
+### Judul tiap PDF SK — diperiksa, keduanya benar
 
-| Tahun | Daerah | UMK versi BPS | UMK versi SK | Selisih |
+| Nama file | Nomor SK | Judul halaman pertama | Baris daerah | Berlaku |
 |---|---|---|---|---|
-| | | | | |
+| `SK_561-57_th_2023.pdf` | 561/57 Th 2023 | "UPAH MINIMUM PADA 35 (TIGA PULUH LIMA) KABUPATEN/KOTA DI PROVINSI JAWA TENGAH TAHUN 2024" | 35 | 2024 |
+| `sk_561-45_th_2024.pdf` | 561/45 Th 2024 | "UPAH MINIMUM KABUPATEN/KOTA PADA 35 (TIGA PULUH LIMA) KABUPATEN/KOTA DAN UPAH MINIMUM SEKTORAL KABUPATEN/KOTA DI PROVINSI JAWA TENGAH TAHUN 2025" | 35 | 2025 |
 
----
+Keduanya memuat frasa "35 Kabupaten/Kota" dan tahun berlakunya. SK 561/45 juga memuat
+LAMPIRAN II berisi upah minimum **sektoral** — yang dipakai hanya LAMPIRAN I (UMK).
+
+### UMK 2025 — nol selisih ✅
+
+Ke-35 nilai cocok setelah SK dibulatkan ke rupiah terdekat. SK mencantumkan sen
+(mis. Kabupaten Kebumen Rp2.259.873,**55**), BPS membulatkannya (2.259.874).
+Pembulatan BPS benar; sepuluh "selisih Rp 1" yang muncul di percobaan pertama adalah
+kesalahan pembacaan sen, bukan perbedaan data.
+
+### UMK 2024 — SATU KESALAHAN DI TABEL BPS ⚠️
+
+| Daerah | Tabel BPS 708 | SK 561/57 Th 2023 | Selisih |
+|---|---|---|---|
+| Kabupaten Klaten (3310) | 2.224.012 | **2.244.012** | Rp 20.000 |
+
+Digit tertukar: 2.2**44**.012 menjadi 2.2**24**.012. Tiga puluh empat daerah lain cocok persis.
+
+**Bukti bahwa SK yang benar, bukan BPS.** Kenaikan UMK 2025 ditetapkan seragam
++6,5% secara nasional, dan nilai BPS untuk Klaten 2025 adalah 2.389.873.
+
+```
+versi SK  2.244.012 x 1,065 = 2.389.872,78  -> dibulatkan 2.389.873  ✅ cocok
+versi BPS 2.224.012 x 1,065 = 2.368.572,78  -> tidak cocok
+```
+
+Jadi angka BPS 2024 tidak konsisten dengan angka BPS 2025 sendiri, sementara angka SK
+konsisten dengan keduanya. Nilai SK yang dipakai.
+
+**Cara koreksinya diterapkan.** Berkas mentah `data/raw/umk/umk_jateng_2024.csv`
+**tidak diubah** — ia harus tetap identik dengan unduhan BPS supaya bisa diulang dan
+dicocokkan siapa pun. Koreksinya ada di `data/raw/umk_koreksi/koreksi_umk.csv` beserta
+alasan dan tautan sumbernya, diterapkan oleh `_terapkan_koreksi()` di `src/ekstrak.py`,
+dan dicetak sebagai `KOREKSI 3310/2024` setiap pipeline jalan.
+
+Pengamannya: kalau suatu saat BPS memperbaiki tabelnya, nilai mentah tidak lagi sama
+dengan `nilai_bps` yang tercatat, dan koreksi otomatis **dibatalkan** dengan peringatan
+— bukan dipaksakan menimpa data yang sudah benar.
 
 ## Tahun yang tidak tersedia
 
@@ -138,16 +173,30 @@ Jawa Tengah dan Kabupaten/Kota,
 
 ---
 
+## Yang sudah dipastikan
+
+- [x] **Periode Sakernas = AGUSTUS.** Seluruh seri TPT dan TPAK adalah Sakernas Agustus.
+      Dua bukti:
+      1. Publikasi BPS *Keadaan Angkatan Kerja Provinsi Jawa Tengah Agustus 2024*
+         menyebut TPT Jawa Tengah Agustus 2024 sebesar **4,78 persen**.
+      2. Baris provinsi (3300) di `tpt_jateng_2024.csv` milik kita berisi **4,78**.
+      Cocok persis, jadi tabel statistik yang dipakai project ini memang Sakernas
+      Agustus, bukan Februari. [Pasti]
+      Sumber: https://jateng.bps.go.id/id/publication/2025/05/16/fd0bd3edf755e7d2de58531a/keadaan-angkatan-kerja-provinsi-jawa-tengah-agustus-2024.html
+
+- [x] **Properti kode wilayah di GeoJSON** — ada, tetapi memakai titik (`33.01`).
+      Dinormalkan oleh `src/siapkan_geo.py`. Join ke panel cocok 35/35.
+
+- [x] **Cakupan seri PDRB "Seri 2010"** — berhenti di 2023. 2024 didapat lewat
+      perantaian laju pertumbuhan; 2025 tidak diambil. Lihat `keterbatasan.md` 13.
+
+- [x] **Definisi laju inflasi yang dipakai** — inflasi **tahun kalender**
+      (Januari–Desember), yang untuk bulan Desember identik dengan year-on-year.
+      Konsisten untuk sembilan tahun, tidak dicampur dengan rata-rata tahunan.
+
+- [x] **Verifikasi silang UMK ke SK Gubernur — SELESAI, dan menemukan satu kesalahan
+      di tabel BPS.** Lihat bagian berikut.
+
 ## Yang masih harus dipastikan
 
-- [ ] **Periode Sakernas** untuk seluruh seri TPT dan TPAK (Februari atau Agustus).
-      Tidak tercantum di tabel maupun di file unduhan. Kandidat jawaban: seri publikasi
-      *Keadaan Angkatan Kerja Provinsi Jawa Tengah Agustus* — judulnya menyebut Agustus,
-      tetapi harus dipastikan **di dalam** publikasinya, bukan dari judulnya saja.
-      https://jateng.bps.go.id/id/publication/2025/05/16/fd0bd3edf755e7d2de58531a/keadaan-angkatan-kerja-provinsi-jawa-tengah-agustus-2024.html
 - [ ] **Ketersediaan TPT/TPAK 2016** lewat jalur lain.
-- [ ] **Cakupan seri PDRB "Seri 2010"** — sampai tahun berapa? Kalau berhenti sebelum
-      2025, jangan menempel dua seri tanpa penyambungan.
-- [ ] **Properti kode wilayah di GeoJSON** — ada kode BPS 4 digit atau tidak.
-- [ ] **Definisi laju inflasi** yang dipakai: rata-rata tahunan atau Desember-ke-Desember.
-      Pilih rata-rata tahunan, catat pilihannya, jangan dicampur antar tahun.
