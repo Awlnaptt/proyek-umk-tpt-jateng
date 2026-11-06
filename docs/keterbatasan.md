@@ -109,9 +109,16 @@ Pertumbuhan penduduk Jawa Tengah dari data BPS yang dipakai project ini: +0,68% 
 +0,66% (2019), **+5,18% (2020)**, +0,62% (2021), +0,79% (2022), +1,37% (2023).
 
 Jawa Tengah tidak mendapat 1,8 juta penduduk dalam satu tahun. Ini **patahan
-metodologis**: angka 2017–2019 adalah proyeksi berbasis Sensus Penduduk 2010, sedangkan
-2020 ke atas berbasis Sensus Penduduk 2020 [Kemungkinan Besar]. Yang berganti dasar
-proyeksinya, bukan penduduknya.
+metodologis**, dan BPS menyatakannya sendiri. Publikasi *Tinjauan PDRB Kabupaten/Kota
+se-Jawa Tengah Menurut Lapangan Usaha 2024*, halaman 21, menulis:
+
+> "Jumlah penduduk yang digunakan pada penghitungan ini terdiri dari hasil proyeksi
+> SP2010 (tahun 2018), hasil SUPAS 2015 (tahun 2019), hasil proyeksi interim SP2020
+> (tahun 2020), dan hasil proyeksi SP2020 (tahun 2021–2024)."
+
+Jadi dasar proyeksinya berganti **empat kali** dalam rentang 2018–2024: SP2010, lalu
+SUPAS 2015, lalu proyeksi interim SP2020, lalu proyeksi SP2020. Yang berganti dasar
+penghitungannya, bukan penduduknya. [Pasti]
 
 **Dampaknya.** `pdrb_per_kapita` memakai penduduk sebagai penyebut, jadi ia mewarisi
 patahan itu. Dan patahannya **tidak seragam antar daerah** — Kota Semarang justru naik
@@ -126,20 +133,68 @@ pakai **laju pertumbuhan PDRB** — pembilangnya konsisten dan tidak terpengaruh
 PDRB totalnya sendiri bersih: kontraksi 2020 sebesar −2,63% yang dihitung dari 35
 kabupaten/kota hampir identik dengan angka resmi BPS untuk Jawa Tengah.
 
-## 13. PDRB hanya sampai 2024, bukan 2025
+## 13. PDRB 2024 adalah angka TURUNAN, dan 2025 tidak ada
 
-Tabel statistik BPS 1741 berhenti di 2023. Data 2024 ada lewat publikasi Tinjauan PDRB
-Kabupaten/Kota (satu publikasi untuk 35 daerah), tetapi 2025 hanya terbit sebagai 35
-publikasi per kabupaten yang terpisah.
+**2017–2023 diunduh sebagai level.** Dari tabel statistik BPS 1741, apa adanya.
 
-Keputusan: PDRB berhenti di 2024, `pdrb_per_kapita` 2025 dibiarkan kosong. Alasannya
-`pdrb_per_kapita` adalah variabel konteks, bukan outcome maupun variabel penjelas
-utama — TPT, TPAK, dan UMK tetap lengkap 2017–2025. Rincian di `sumber_data.md` A6a.
+**2024 dihitung, bukan diunduh.** Tabel 1741 berhenti di 2023. Angka 2024 memang terbit,
+di publikasi *Tinjauan PDRB Kabupaten/Kota se-Jawa Tengah Menurut Lapangan Usaha 2024*,
+tetapi lampiran level ADHK-nya berupa **gambar** sehingga tidak bisa diurai sebagai teks.
+Yang bisa diurai adalah Tabel 2.5, laju pertumbuhan ekonomi per kabupaten/kota. Level
+2024 karena itu dirantai:
 
-Konsekuensi: dashboard dan tabel apa pun yang menampilkan `pdrb_per_kapita` atau
-`rasio_umk_pdrb` punya satu tahun kosong di ujung. Jangan ditutupi dengan interpolasi.
+```
+pdrb[2024] = pdrb[2023] × (1 + laju_2024 / 100)
+```
 
-## 14. (isi saat analisis berjalan)
+Dikerjakan di `_rantai_pdrb_dari_laju()` pada `src/ekstrak.py`, dengan laju tersimpan di
+`data/raw/pdrb_laju/laju_pdrb_2024.csv` beserta sumbernya per baris.
+
+**Validasi:** pertumbuhan agregat 35 kabupaten/kota hasil perantaian ini **4,77 persen**,
+sama dengan baris "35 Kab/Kota" di Tabel 2.5 publikasi yang sama — selisih 0,004 poin
+persen. Perantaiannya benar.
+
+**Tetapi tetap turunan.** Di mana pun `pdrb_per_kapita` 2024 dilaporkan, sebut bahwa
+2024 dihitung dari laju pertumbuhan, bukan diunduh sebagai level. Pembulatan laju ke dua
+desimal berarti level 2024 punya galat kecil yang tidak ada di tahun-tahun lain.
+
+**2025 tidak diambil.** Hanya terbit sebagai 35 publikasi per kabupaten yang terpisah.
+Biaya besar untuk satu tahun variabel konteks, pada variabel yang sudah punya patahan
+sensus di butir 12. `pdrb_per_kapita` dan `rasio_umk_pdrb` 2025 dibiarkan kosong —
+jangan ditutupi dengan interpolasi.
+
+## 14. Satu nilai UMK dikoreksi terhadap tabel BPS
+
+**Kabupaten Klaten 2024.** Tabel BPS 708 mencatat Rp 2.224.012; SK Gubernur 561/57
+Tahun 2023 menetapkan Rp 2.244.012. Selisih Rp 20.000, digit tertukar.
+
+Yang dipakai adalah nilai SK, karena nilai BPS 2024 tidak konsisten dengan nilai BPS
+2025 sendiri: kenaikan UMK 2025 ditetapkan seragam +6,5% nasional, dan hanya
+2.244.012 × 1,065 yang menghasilkan 2.389.873 — angka BPS untuk Klaten 2025. [Pasti]
+
+Berkas mentah tidak diubah. Koreksinya ada di `data/raw/umk_koreksi/koreksi_umk.csv`
+dan dicetak sebagai `KOREKSI 3310/2024` setiap pipeline jalan. Rincian lengkap beserta
+buktinya di `log_unduhan.md`.
+
+**Konsekuensi untuk pembaca hasil:** satu dari 315 nilai UMK dalam panel ini berbeda
+dari tabel BPS. Angka Klaten 2024 dan semua turunannya — `umk_riil`,
+`pertumbuhan_umk_riil` 2024 dan 2025, `rasio_umk_pdrb` — karena itu tidak akan sama
+kalau direplikasi langsung dari tabel BPS tanpa menerapkan koreksi ini. Sebutkan di
+tulisan akhir.
+
+## 15. Periode Sakernas adalah Agustus, dan itu membatasi perbandingan
+
+Seluruh seri TPT dan TPAK berasal dari **Sakernas Agustus**, dibuktikan dari dua arah:
+publikasi BPS menyebut TPT Jawa Tengah Agustus 2024 sebesar 4,78 persen, dan baris
+provinsi di data kita berisi 4,78. [Pasti]
+
+Konsekuensinya: angka TPT di project ini **tidak bisa dibandingkan** dengan angka TPT
+Sakernas Februari yang juga diterbitkan BPS. Keduanya beda periode pencacahan dan beda
+musim — Februari dan Agustus punya pola ketenagakerjaan berbeda, terutama di daerah
+agraris yang panennya musiman. Kalau menemukan angka TPT Jawa Tengah yang berbeda dari
+yang ada di sini, periksa dulu periodenya sebelum menyebutnya tidak konsisten.
+
+## 16. (isi saat analisis berjalan)
 
 Tambahkan keterbatasan yang kamu temukan sendiri selama pengerjaan — itu bagian paling
 bernilai dari dokumen ini.
