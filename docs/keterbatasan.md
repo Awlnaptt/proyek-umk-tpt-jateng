@@ -195,7 +195,49 @@ musim — Februari dan Agustus punya pola ketenagakerjaan berbeda, terutama di d
 agraris yang panennya musiman. Kalau menemukan angka TPT Jawa Tengah yang berbeda dari
 yang ada di sini, periksa dulu periodenya sebelum menyebutnya tidak konsisten.
 
-## 16. (isi saat analisis berjalan)
+## 16. Konsep "menyimpang dari pola provinsi" hampir kosong secara statistik
 
-Tambahkan keterbatasan yang kamu temukan sendiri selama pengerjaan — itu bagian paling
-bernilai dari dokumen ini.
+Ini keterbatasan yang ditemukan **selama analisis berjalan**, dan yang paling serius dari
+semuanya — karena yang dilemahkannya bukan satu metode, melainkan pertanyaan penelitian
+project ini sendiri.
+
+Judul dan pertanyaan penelitian menyebut "daerah mana yang menyimpang dari pola provinsi".
+Rumusan itu mengandaikan ada pola untuk disimpangi. Ternyata nyaris tidak ada. [Pasti]
+
+Regresi lintas daerah antara pertumbuhan UMK riil kumulatif dan perubahan TPT kumulatif
+memberi:
+
+| | |
+|---|---|
+| kemiringan | −0,069 poin persen per 1 persen pertumbuhan upah |
+| **R²** | **0,0169** |
+| SD residu | 1,010 poin persen |
+
+Posisi sebuah daerah pada sumbu upah menjelaskan **1,7 persen** variasi perubahan
+pengangguran. Sisanya 98,3 persen.
+
+Konsekuensi yang lebih tajam, dan ini diuji bukan diduga: residu dari garis regresi
+berkorelasi **0,9915** dengan simpangan sederhana dari rata-rata provinsi. Artinya garis
+regresi itu praktis tidak melakukan apa pun selain memusatkan data. Mengganti definisinya
+menjadi "simpangan dari rata-rata" tanpa regresi sama sekali menghasilkan 10 daerah, bukan
+11 — bedanya hanya Sragen. [Pasti]
+
+**Dampaknya terhadap kesimpulan.** Kalimat "daerah X menyimpang dari pola provinsi" tidak
+boleh dipakai, karena mengesankan ada hubungan sistematis yang daerah itu melanggar.
+Yang benar: "perubahan TPT daerah X jauh dari rata-rata provinsi" — pernyataan tentang
+sebaran, bukan tentang hubungan. `docs/temuan.md` sudah memakai rumusan yang benar;
+README dan `docs/scope.md` masih memakai kata "menyimpang" di judul karena mengubahnya
+sekarang berarti mengubah pertanyaan penelitian setelah melihat hasil, dan itu praktik
+yang lebih buruk daripada mencatat kelemahannya di sini.
+
+**Kenapa ini tidak membuat analisisnya gugur.** Deteksi daerah yang jauh dari rata-rata
+tetap sah dan tetap informatif — yang gugur hanya klaim bahwa ada *pola* yang disimpangi.
+Dan R² yang mendekati nol itu sendiri temuan: ia menunjukkan variasi penetapan UMK antar
+daerah terlalu kecil untuk menghasilkan perbedaan hasil ketenagakerjaan yang bisa diukur.
+Lihat `docs/definisi_outlier.md` bagian 4 untuk klasifikasi kuadran, yang tidak memakai
+asumsi linearitas dan memberi gambaran serupa.
+
+**Catatan integritas.** Angka R² ini baru diketahui setelah definisi outlier dikunci dan
+di-commit. Definisinya tidak diubah setelah angkanya keluar; kelemahannya dicatat. Kalau
+definisinya digeser sekarang supaya hasilnya lebih rapi, seluruh nilai dari mengunci
+definisi lebih dulu akan hilang.
