@@ -71,12 +71,12 @@ dari rata-rata tahun di sekitarnya adalah fabrikasi data.
 ## Definisi "selesai"
 
 - [x] Repo bisa di-clone dan pipeline berjalan dari `data/raw/` sampai panel final
-- [x] Semua uji di `tests/` lolos — 60 tes
-- [x] `keterbatasan.md` terisi — 15 butir
+- [x] Semua uji di `tests/` lolos — 122 tes
+- [x] `keterbatasan.md` terisi — 16 butir
 - [x] Definisi outlier dikunci dan di-commit sebelum hasil dilihat
 - [x] Notebook eksplorasi dan analisis selesai
-- [ ] Dashboard jalan
-- [ ] Tulisan selesai
+- [x] Dashboard jalan — `streamlit run dashboard/app.py`, 4 tab, logika di `src/sajikan.py`
+- [x] Tulisan selesai — `docs/temuan.md`, 900 kata
 
 ## Urutan yang WAJIB ditaati
 
