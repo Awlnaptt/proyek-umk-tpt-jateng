@@ -1,61 +1,158 @@
-# Analisis UMK Riil & TPT Kabupaten/Kota Jawa Tengah, 2015–2025
+# UMK Riil & Penyerapan Tenaga Kerja, Jawa Tengah 2017–2025
 
-Project analisis data mandiri. Membandingkan pergerakan **Upah Minimum Kabupaten/Kota (UMK) riil**
-dengan **Tingkat Pengangguran Terbuka (TPT)** di 35 kabupaten/kota Provinsi Jawa Tengah,
-lalu mengidentifikasi daerah yang menyimpang dari pola provinsi.
+Analisis data mandiri atas **upah minimum kabupaten/kota (UMK) riil** dan
+**penyerapan tenaga kerja** di 35 kabupaten/kota Jawa Tengah, seluruhnya dari
+data Badan Pusat Statistik.
 
-## Pertanyaan penelitian
+**[📊 Buka dashboard](#)** · **[📄 Baca temuan lengkap (900 kata)](docs/temuan.md)** · **[⚠️ Keterbatasan (16 butir)](docs/keterbatasan.md)**
 
-> Bagaimana perbedaan lintas 35 kabupaten/kota di Jawa Tengah antara pertumbuhan UMK riil
-> dan pergerakan TPT selama 2015–2025, dan daerah mana yang menyimpang dari pola provinsi?
+> Tautan dashboard diisi setelah deploy — lihat [Menerbitkan dashboard](#menerbitkan-dashboard).
 
-## Yang TIDAK dijawab project ini
+---
 
-Project ini **tidak** mengklaim hubungan sebab-akibat antara UMK dan TPT. Penetapan UMK
-mempertimbangkan kondisi ekonomi daerah, sehingga UMK dan TPT sama-sama dipengaruhi faktor
-yang sama (endogenitas). Lihat `docs/keterbatasan.md` sebelum menafsirkan hasil apa pun.
+## Tiga temuan
+
+**1. Upah minimum riil naik 27 persen, dan 2022 satu-satunya tahun ia turun.**
+Dari Rp 1,55 juta ke Rp 1,97 juta per bulan dalam harga 2017, sementara harga
+naik 23,9 persen. Pada 2022 UMK nominal naik 0,55 persen sementara inflasi 5,63
+persen — pekerja menerima lebih banyak rupiah dan membawa pulang lebih sedikit
+barang.
+
+**2. Penyerapan tenaga kerja membaik, dan itu bisa dipastikan.** TPT provinsi
+bergerak dari 4,54 persen (2017) ke 4,41 persen (2025), memuncak 6,40 persen
+pada 2020. TPT yang turun bisa berarti orang mendapat pekerjaan **atau** orang
+berhenti mencari kerja, dan dalam data tahunan keduanya terlihat identik. Yang
+memutuskan: **TPAK naik 5,22 poin persen di ke-35 daerah tanpa kecuali**, jadi
+penurunan TPT di periode ini nyata.
+
+**3. Perbedaan antar daerah terlalu kecil untuk menghasilkan pola.**
+Pertumbuhan upah riil kumulatif hanya berkisar 23,8 persen (Sragen) sampai 32,5
+persen (Pati) — rentang **8,7 poin persen selama sembilan tahun**, karena
+formula UMK mengacu variabel provinsi dan nasional. Akibatnya hubungan lintas
+daerah antara upah dan pengangguran punya **R² = 0,017**: posisi sebuah daerah
+pada sumbu upah menjelaskan 1,7 persen variasi perubahan pengangguran. Dan
+**16 dari 35 daerah** perubahan pengangguran di dalamnya tidak dapat dibedakan
+dari galat sampel survei.
+
+Temuan ketiga yang paling berguna. Perdebatan tahunan tentang UMK sering
+dibawakan seolah-olah penetapan kabupaten/kota menghasilkan hasil
+ketenagakerjaan yang berbeda antar daerah. Dalam data ini penetapan itu sendiri
+hampir tidak berbeda antar daerah.
+
+## Yang TIDAK dijawab
+
+Project ini **tidak** mengklaim hubungan sebab-akibat antara UMK dan penyerapan
+tenaga kerja. Tiga alasan, dan ketiganya tidak bisa diakali dengan metode:
+
+1. **Penetapan UMK tidak acak.** Sejak PP 36/2021 formulanya memakai variabel
+   ekonomi daerah, jadi daerah yang tumbuh cepat mendapat kenaikan lebih besar
+   *dan* cenderung punya penyerapan lebih baik.
+2. **UMK adalah aturan hukum, bukan upah yang dibayarkan.** Sektor informal
+   Jawa Tengah besar dan tidak terikat UMK.
+3. **Datanya terlalu seragam.** Desain kausal — efek tetap dua arah, studi
+   peristiwa, estimator perlakuan bertahap — dievaluasi dan **ditolak**, karena
+   efek minimum yang bisa dideteksi beberapa kali lipat lebih besar daripada
+   efek yang masuk akal.
+
+Baca `docs/keterbatasan.md` sebelum menafsirkan angka apa pun di sini.
+
+## Yang membuat angka di repo ini bisa dipercaya
+
+- **Definisi "menyimpang" dikunci sebelum hasil dilihat.** `docs/definisi_outlier.md`
+  ter-commit lebih dulu, dan riwayat Git-nya buktinya. Ambangnya tidak pernah
+  digeser setelah angkanya keluar.
+- **Kelemahan metodenya dicatat, bukan disembunyikan.** R² 0,017 membuat
+  konsep "menyimpang dari pola" nyaris kosong; residu regresi berkorelasi
+  0,9915 dengan simpangan sederhana dari rata-rata. Itu tertulis di dokumennya
+  sendiri (butir 16).
+- **Satu kesalahan di tabel resmi BPS ditemukan dan dikoreksi** — UMK Klaten
+  2024 — dengan bukti dari konsistensi internal BPS sendiri, dan nilai aslinya
+  tetap tercatat. Lihat `docs/keterbatasan.md` butir 14.
+- **Data mentah ikut di-commit** (49 berkas, 65 KB), jadi siapa pun bisa clone
+  dan memverifikasi angkanya tanpa mengunduh apa pun.
+- **137 uji otomatis**, termasuk uji yang gagal kalau panel di repo tidak lagi
+  cocok dengan data mentahnya.
+- **Tanpa p-value dan tanpa selang kepercayaan**, karena ini populasi lengkap
+  35 daerah, bukan sampel acak dari populasi yang lebih besar.
 
 ## Struktur
 
 ```
 proyek-umk-tpt-jateng/
 ├── data/raw/          # unduhan asli BPS, read-only, IKUT di-commit (65 KB)
-├── data/interim/      # hasil parsing per sumber
-├── data/processed/    # satu tabel panel final
+├── data/interim/      # hasil parsing per sumber (tidak di-commit)
+├── data/processed/    # panel final + hasil + manifest (di-commit)
 ├── notebooks/         # 01_eksplorasi.ipynb, 02_analisis.ipynb
-├── src/               # ekstrak.py, bersihkan.py, gabung.py
+├── src/               # ekstrak, bersihkan, gabung, analisis, sajikan, manifest
 ├── dashboard/         # app.py (Streamlit)
-├── docs/              # scope.md, kamus_data.md, sumber_data.md, keterbatasan.md
-└── tests/             # uji validasi panel
+├── docs/              # scope, kamus_data, sumber_data, keterbatasan,
+│                      #   definisi_outlier, temuan
+└── tests/             # 137 uji
 ```
 
 ## Menjalankan
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+.venv\Scripts\activate          # Windows;  source .venv/bin/activate di Linux/mac
 pip install -r requirements.txt
+```
 
-# Data mentah sudah ada di data/raw/, tidak perlu mengunduh apa pun.
-# (Kalau ingin mengunduh sendiri dari BPS: docs/sumber_data.md)
+Data mentah sudah ada di `data/raw/`, **tidak perlu mengunduh apa pun.** Panel
+final juga sudah di-commit, jadi dashboard bisa langsung dijalankan:
 
-# 1. Jalankan pipeline:
-python src/ekstrak.py
-python src/bersihkan.py
-python src/gabung.py
-
-# 2. Validasi
-pytest tests/
-
-# 3. Dashboard
+```bash
 streamlit run dashboard/app.py
 ```
 
+Di Windows bisa juga klik dua kali **`jalankan_dashboard.bat`**. Jendela hitam
+yang muncul adalah server-nya, bukan error — biarkan terbuka selama memakai
+dashboard.
+
+Untuk membangun ulang panel dari data mentah:
+
+```bash
+python src/ekstrak.py
+python src/bersihkan.py
+python src/gabung.py
+python src/manifest.py      # WAJIB setelah membangun ulang, lihat di bawah
+pytest tests/
+```
+
+## Menerbitkan dashboard
+
+Dashboard yang hanya hidup di `localhost` tidak bisa dilihat siapa pun. Untuk
+mendapat tautan publik, gratis:
+
+1. Buka [share.streamlit.io](https://share.streamlit.io) dan masuk dengan akun
+   GitHub
+2. **Create app** → **Deploy a public app from GitHub**
+3. Isi: Repository `Awlnaptt/proyek-umk-tpt-jateng`, Branch `main`,
+   Main file path `dashboard/app.py`
+4. **Deploy**, tunggu beberapa menit saat paketnya dipasang
+5. Salin URL yang dihasilkan, lalu tempelkan menggantikan `(#)` di tautan
+   **Buka dashboard** di bagian paling atas README ini
+
+Ini berjalan karena `data/processed/panel_umk_tpt.csv` dan
+`data/raw/geo/kabkota_jateng.geojson` ikut di-commit. Tidak ada yang
+menjalankan pipeline di server Streamlit, jadi berkas yang tidak ada di repo
+tidak akan pernah terbentuk di sana.
+
 ## Aturan kerja
 
-1. **`data/raw/` tidak pernah diedit manual.** Semua perubahan lewat skrip di `src/`.
+1. **`data/raw/` tidak pernah diedit manual.** Semua perubahan lewat skrip di
+   `src/`. Koreksi nilai ditaruh di `data/raw/umk_koreksi/`, terpisah, dengan
+   alasan dan sumbernya.
 2. **Join selalu pakai `kode_wilayah` 4 digit**, tidak pernah nama daerah.
-3. **Isi `docs/log_unduhan.md` saat mengunduh**, bukan sesudahnya.
-4. **Bersihkan output notebook sebelum commit.** Sebut nama filenya satu per satu:
+3. **Satu folder di `data/raw/` = satu variabel.** `src/ekstrak.py` membaca
+   semua `*.csv` dalam satu folder sebagai satu variabel, jadi menaruh dua
+   variabel berbeda di satu folder akan menumpuknya tanpa error.
+4. **Jalankan `python src/manifest.py` setiap kali panel dibangun ulang.**
+   Kalau uji kesegaran gagal, jangan perbarui manifest supaya hijau —
+   bangun ulang panelnya dulu, periksa perubahannya memang dikehendaki, baru
+   perbarui manifest. Memperbarui manifest saja hanya memadamkan alarmnya.
+5. **Bersihkan output notebook sebelum commit.** Sebut nama filenya satu per
+   satu:
 
    ```
    jupyter nbconvert --clear-output --inplace notebooks/01_eksplorasi.ipynb notebooks/02_analisis.ipynb
@@ -69,8 +166,15 @@ streamlit run dashboard/app.py
 ## Sumber data
 
 Badan Pusat Statistik Provinsi Jawa Tengah dan JDIH Provinsi Jawa Tengah.
-Daftar lengkap dengan status verifikasi tautan ada di `docs/sumber_data.md`.
+Daftar lengkap dengan status verifikasi tautan ada di `docs/sumber_data.md`;
+riwayat unduhan di `docs/log_unduhan.md`.
+
+TPT dan TPAK berasal dari **Sakernas Agustus**, jadi tidak sebanding dengan
+angka Sakernas Februari yang juga diterbitkan BPS.
 
 ## Status
 
-🚧 Fase akuisisi data.
+✅ **Selesai.** Tujuh butir "Definisi selesai" di `docs/scope.md` tercapai:
+pipeline berjalan dari data mentah sampai panel, 137 uji lolos, 16 keterbatasan
+terdokumentasi, definisi outlier terkunci sebelum hasil, dua notebook selesai,
+dashboard jalan, tulisan 900 kata selesai.
