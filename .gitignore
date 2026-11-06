@@ -1,37 +1,27 @@
 # ---- Data ----
-# Data mentah TIDAK di-commit: ukurannya besar, bisa diunduh ulang,
-# dan git bukan tempat menyimpan file biner yang berubah-ubah.
-data/raw/*
+# data/raw/ IKUT DI-COMMIT. Seluruhnya 47 berkas, 65 KB — lebih kecil daripada
+# satu tangkapan layar. Dua alasan, dan keduanya lebih kuat daripada menghemat
+# 65 KB:
+#
+# 1. Reproduksi tanpa prasyarat. Siapa pun bisa clone lalu menjalankan seluruh
+#    pipeline tanpa mengunduh apa pun dari BPS. Untuk portofolio ini yang
+#    penting: pembaca bisa memverifikasi angkanya sendiri.
+# 2. Provenans. BPS MEREVISI tabelnya — kita sendiri menemukan satu nilai yang
+#    salah (UMK Klaten 2024, lihat data/raw/umk_koreksi/). Jadi "bisa diunduh
+#    ulang" tidak berarti "akan dapat data yang sama". Yang di-commit di sini
+#    adalah snapshot persis yang dipakai menghasilkan docs/temuan.md.
+#
+# Versi sebelumnya file ini mengabaikan data/raw/ dengan alasan "ukurannya
+# besar, bisa diunduh ulang". Dua-duanya tidak benar untuk data ini.
+#
+# Yang TIDAK di-commit cuma hasil olahan, karena bisa dibangun ulang dari
+# data/raw/ dengan tiga perintah dan akan basi begitu kodenya berubah.
 data/interim/*
 data/processed/*
-
-# Struktur folder tetap dipertahankan. Dua baris, dan urutannya penting:
-# git TIDAK BISA mengecualikan file di dalam folder yang sudah diabaikan, jadi
-# subfoldernya harus dibuka dulu (!data/raw/*/) sebelum isinya ditutup lagi
-# (data/raw/*/*). Tanpa baris kedua, membuka subfolder membuat SELURUH CSV
-# mentah ikut ter-commit — tanpa peringatan apa pun dari git.
-!data/raw/*/
-data/raw/*/*
 !data/**/.gitkeep
 
-# PENGECUALIAN. Empat file ini di-commit, masing-masing dengan alasannya.
-
-# 1. Master wilayah: dibuat manual, kecil, semua join bergantung padanya.
-!data/raw/master/kode_wilayah_jateng.csv
-
-# 2. Koreksi UMK: dibuat manual, TIDAK bisa diunduh ulang dari mana pun.
-#    Tanpa file ini, koreksi Klaten 2024 hilang saat repo di-clone dan panel
-#    yang dihasilkan berbeda dari panel yang dipakai di docs/temuan.md —
-#    tanpa error, karena _terapkan_koreksi() hanya membaca folder yang ada.
-!data/raw/umk_koreksi/*.csv
-
-# 3. GeoJSON hasil olahan: 1,2 MB, turunan dari unduhan 12 MB yang tidak
-#    di-commit. Tanpa ini peta di dashboard tidak bisa dirender sama sekali,
-#    dan sumbernya tidak bisa dibangun ulang tanpa mengunduh lagi.
-!data/raw/geo/kabkota_jateng.geojson
-
-# 4. Hasil deteksi: 9 KB, bukti hasil yang bisa dibaca langsung di GitHub
-#    tanpa menjalankan pipeline. Panel penuh tetap tidak di-commit.
+# Kecuali satu: hasil deteksi, 12 KB, supaya hasilnya bisa dibaca langsung di
+# GitHub tanpa menjalankan apa pun. Panel penuh tetap tidak di-commit.
 !data/processed/hasil_outlier.csv
 
 # ---- Python ----
@@ -44,7 +34,8 @@ env/
 .python-version
 
 # ---- Notebook output ----
-# Bersihkan output sebelum commit (lihat README)
+# Bersihkan output sebelum commit:
+#   jupyter nbconvert --clear-output --inplace notebooks/*.ipynb
 
 # ---- OS / editor ----
 .DS_Store
