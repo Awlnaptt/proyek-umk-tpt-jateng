@@ -61,17 +61,29 @@ dari rata-rata tahun di sekitarnya adalah fabrikasi data.
 ## Keluaran
 
 1. Tabel panel bersih (`data/processed/panel_umk_tpt.csv`)
-2. Dashboard: peta, tren per daerah, scatter perubahan, panel keterbatasan
-3. Tulisan 600–900 kata
-4. `docs/keterbatasan.md` dengan minimal lima keterbatasan konkret
+2. **`docs/definisi_outlier.md`** — definisi "menyimpang", dikunci sebelum hasil dilihat
+3. **`notebooks/01_eksplorasi.ipynb`** — memahami data, tanpa menyimpulkan
+4. **`notebooks/02_analisis.ipynb`** + `data/processed/hasil_outlier.csv`
+5. Dashboard: peta, tren per daerah, scatter perubahan, panel keterbatasan
+6. Tulisan 600–900 kata
+7. `docs/keterbatasan.md` dengan minimal lima keterbatasan konkret
 
 ## Definisi "selesai"
 
-- [ ] Repo bisa di-clone dan pipeline berjalan dari `data/raw/` sampai panel final
-- [ ] Semua uji di `tests/` lolos
+- [x] Repo bisa di-clone dan pipeline berjalan dari `data/raw/` sampai panel final
+- [x] Semua uji di `tests/` lolos — 60 tes
+- [x] `keterbatasan.md` terisi — 15 butir
+- [x] Definisi outlier dikunci dan di-commit sebelum hasil dilihat
+- [x] Notebook eksplorasi dan analisis selesai
 - [ ] Dashboard jalan
-- [ ] `keterbatasan.md` terisi
 - [ ] Tulisan selesai
+
+## Urutan yang WAJIB ditaati
+
+`docs/definisi_outlier.md` di-commit **sebelum** `notebooks/02_analisis.ipynb`
+dijalankan. Komit Git-nya adalah buktinya. Kalau ambang di dokumen itu perlu
+diubah, perubahannya dicatat di Riwayat Revisi beserta alasannya — bukan diedit
+diam-diam setelah melihat daerah mana yang keluar.
 
 ## Status akuisisi data
 
