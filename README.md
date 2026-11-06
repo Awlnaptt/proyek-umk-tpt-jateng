@@ -95,8 +95,12 @@ proyek-umk-tpt-jateng/
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows;  source .venv/bin/activate di Linux/mac
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
+
+`requirements.txt` hanya memuat runtime dashboard (pandas, numpy, streamlit),
+karena Streamlit Cloud memasang semua isinya saat deploy. Untuk notebook,
+pipeline dan uji, pakai `requirements-dev.txt` seperti di atas.
 
 Data mentah sudah ada di `data/raw/`, **tidak perlu mengunduh apa pun.** Panel
 final juga sudah di-commit, jadi dashboard bisa langsung dijalankan:
