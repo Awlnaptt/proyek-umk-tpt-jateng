@@ -51,13 +51,14 @@ Tidak boleh diperlakukan sebagai tahun normal dalam perhitungan tren atau rata-r
 Dari sembilan tahun yang tersedia, dua di antaranya anomali — menyisakan tujuh tahun
 "normal", yang sangat sedikit untuk menyimpulkan tren.
 
-## 7. Periode Sakernas belum dipastikan
+## 7. Periode Sakernas — TERSELESAIKAN, lihat butir 15
 
-Sakernas dilaksanakan Februari dan Agustus. Rilis level kabupaten/kota diduga memakai
-Agustus, tetapi hal ini **belum diverifikasi** dan tidak tercantum di file unduhan.
-Kalau ternyata antar tahun berbeda periodenya, seluruh seri tidak sebanding.
+Butir ini semula berbunyi "periode Sakernas belum dipastikan": rilis kabupaten/kota
+diduga memakai Agustus, tetapi belum diverifikasi dan tidak tercantum di file unduhan.
 
-Status: **belum terselesaikan.** Lihat `docs/log_unduhan.md`.
+Status: **terselesaikan.** Periodenya terbukti Agustus — pembuktian dan konsekuensinya
+ada di butir 15. Nomor butir ini tidak dihapus supaya penomoran butir lain (yang
+dirujuk dari `kamus_data.md` dan notebook) tidak bergeser.
 
 ## 8. Pertanyaan ini sudah pernah dianalisis
 
