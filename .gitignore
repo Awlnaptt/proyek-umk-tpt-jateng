@@ -20,9 +20,24 @@ data/interim/*
 data/processed/*
 !data/**/.gitkeep
 
-# Kecuali satu: hasil deteksi, 12 KB, supaya hasilnya bisa dibaca langsung di
-# GitHub tanpa menjalankan apa pun. Panel penuh tetap tidak di-commit.
+# Tiga pengecualian di data/processed/, semuanya berkas turunan yang DI-COMMIT
+# dengan sengaja:
+#
+# 1. panel_umk_tpt.csv (67 KB) — dashboard di Streamlit Cloud membacanya
+#    langsung dari repo; tidak ada yang menjalankan pipeline di server sana.
+#    Tanpa berkas ini aplikasinya mati di FileNotFoundError saat dibuka.
+# 2. hasil_outlier.csv (12 KB) — hasil yang bisa dibaca langsung di GitHub
+#    tanpa menjalankan apa pun.
+# 3. manifest_panel.json — sidik jari SHA-256 data mentah dan panelnya.
+#
+# Nomor 3 yang membuat nomor 1 aman. Berkas turunan yang di-commit bisa BASI
+# kalau data mentah atau rumusnya berubah dan pipeline tidak dijalankan ulang;
+# semua uji lain tetap lolos pada panel basi, karena panel basi tetap sah
+# bentuknya. Manifest mengubah kegagalan senyap itu jadi uji yang gagal —
+# lihat tests/test_kesegaran_panel.py. Jangan commit panel tanpa manifest-nya.
+!data/processed/panel_umk_tpt.csv
 !data/processed/hasil_outlier.csv
+!data/processed/manifest_panel.json
 
 # ---- Python ----
 __pycache__/
