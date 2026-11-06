@@ -1,0 +1,22 @@
+# Semua yang dibutuhkan untuk MENGERJAKAN project ini, bukan cuma menjalankan
+# dashboard. Ini yang dipasang di mesin sendiri.
+-r requirements.txt
+
+# Ekstraksi dari sumber
+openpyxl>=3.1        # baca .xlsx
+pdfplumber>=0.10     # baca tabel dari PDF (publikasi PDRB, SK Gubernur)
+
+# Notebook & grafik eksplorasi
+matplotlib>=3.7
+seaborn>=0.13
+jupyter>=1.0
+
+# Uji
+pytest>=7.4
+
+# Opsional — TIDAK dipakai pipeline mana pun.
+# src/siapkan_geo.py memproses GeoJSON dengan modul json bawaan Python, jadi
+# geopandas tidak diperlukan. Ia paling sering gagal dipasang di Windows karena
+# butuh GDAL. Pasang hanya kalau nanti butuh operasi geospasial yang sebenarnya
+# (reproyeksi, penyederhanaan garis, join spasial).
+# geopandas>=0.14
