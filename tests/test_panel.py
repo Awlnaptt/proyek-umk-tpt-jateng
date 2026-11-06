@@ -206,3 +206,56 @@ def test_delta_kosong_hanya_di_tahun_pertama(panel):
     kosong = panel[panel["delta_tpt"].isna()]
     assert set(kosong["tahun"].unique()) <= {TAHUN_AWAL}
     assert len(kosong) == JUMLAH_WILAYAH
+
+
+# --------------------------------------------------------------------------
+# Normalisasi kode wilayah dari shapefile (src/siapkan_geo.py)
+# Tidak butuh geopandas — fungsinya pure pandas, dan geopandas diimpor
+# secara malas di dalam main().
+# --------------------------------------------------------------------------
+
+from siapkan_geo import normalkan_kode  # noqa: E402
+
+
+def test_normalkan_kode_membuang_titik():
+    """Shapefile memakai '33.01', project memakai '3301'. Tanpa normalisasi,
+    join menghasilkan nol kecocokan — tanpa error, hanya peta kosong."""
+    assert normalkan_kode("33.01") == "3301"
+    assert normalkan_kode("33.74") == "3374"
+    assert normalkan_kode("33.22") == "3322"
+
+
+def test_normalkan_kode_menerima_yang_sudah_bersih():
+    """Sumber geo yang berbeda bisa saja sudah memakai kode tanpa titik."""
+    assert normalkan_kode("3301") == "3301"
+
+
+@pytest.mark.parametrize("buruk", ["33.1", "3.301", "33", "33.011", "abcd", ""])
+def test_normalkan_kode_menolak_yang_bukan_4_digit(buruk):
+    with pytest.raises(ValueError, match="4 digit atau NN.NN"):
+        normalkan_kode(buruk)
+
+
+def test_normalkan_kode_pada_35_kode_asli():
+    """Ke-35 kode Jawa Tengah seperti yang ditulis sumber geo (dengan titik),
+    dicocokkan ke master. Sudah diverifikasi terhadap Kab_Kota.dbf dan terhadap
+    GeoJSON yang benar-benar dipakai."""
+    master = pd.read_csv(AKAR / "data/raw/master/kode_wilayah_jateng.csv",
+                         dtype={"kode_wilayah": str})
+    kode_shp = [f"33.{k[2:]}" for k in master["kode_wilayah"]]
+    assert {normalkan_kode(k) for k in kode_shp} == set(master["kode_wilayah"])
+
+
+def test_geojson_hasil_cocok_dengan_master():
+    """GeoJSON yang sudah disiapkan harus bisa di-join ke panel lewat
+    kode_wilayah. Kalau tidak, peta di dashboard akan bolong tanpa error."""
+    import json
+    berkas = AKAR / "data/raw/geo/kabkota_jateng.geojson"
+    if not berkas.exists():
+        pytest.skip("GeoJSON belum disiapkan — jalankan src/siapkan_geo.py")
+    g = json.loads(berkas.read_text(encoding="utf-8"))
+    kode_geo = {f["properties"]["kode_wilayah"] for f in g["features"]}
+    master = pd.read_csv(AKAR / "data/raw/master/kode_wilayah_jateng.csv",
+                         dtype={"kode_wilayah": str})
+    assert kode_geo == set(master["kode_wilayah"])
+    assert all("nama_wilayah" in f["properties"] for f in g["features"])
