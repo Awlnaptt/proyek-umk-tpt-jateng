@@ -1,25 +1,13 @@
-# Wajib — pipeline tidak jalan tanpa ini
+# RUNTIME dashboard saja.
+#
+# Streamlit Community Cloud memasang SEMUA yang ada di berkas ini saat deploy,
+# dan punya batas sumber daya. Jupyter, matplotlib, seaborn, pdfplumber dan
+# openpyxl tidak dipakai sama sekali oleh dashboard — hanya oleh notebook dan
+# pipeline — jadi memasukkannya ke sini memperlambat deploy dan mendekatkan
+# ke batas sumber daya tanpa manfaat apa pun.
+#
+# Untuk mengerjakan project ini (notebook, pipeline, uji), pasang:
+#     pip install -r requirements-dev.txt
 pandas>=2.0
 numpy>=1.24
-
-# Ekstraksi dari sumber
-openpyxl>=3.1        # baca .xlsx
-pdfplumber>=0.10     # baca tabel dari PDF (publikasi PDRB, SK Gubernur)
-
-# Analisis & notebook
-matplotlib>=3.7
-seaborn>=0.13
-jupyter>=1.0
-
-# Dashboard
 streamlit>=1.30
-
-# Uji
-pytest>=7.4
-
-# Opsional — TIDAK dipakai pipeline mana pun.
-# src/siapkan_geo.py memproses GeoJSON dengan modul json bawaan Python, jadi
-# geopandas tidak diperlukan. Ia paling sering gagal dipasang di Windows karena
-# butuh GDAL. Pasang hanya kalau nanti butuh operasi geospasial yang sebenarnya
-# (reproyeksi, penyederhanaan garis, join spasial).
-# geopandas>=0.14
