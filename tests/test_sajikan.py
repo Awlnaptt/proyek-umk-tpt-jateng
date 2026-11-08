@@ -19,7 +19,7 @@ sys.path.insert(0, str(AKAR / "src"))
 import sajikan  # noqa: E402
 from sajikan import (SERI, MAKS_SERI, RAMPA_BIRU, DIVERGING, VARIABEL_PETA,
                      spek_peta, spek_tren, spek_scatter, spek_batang_kumulatif,
-                     tabel_hasil, muat_hasil_outlier, muat_geojson, warna_seri, singkat)  # noqa: E402
+                     tabel_hasil, muat_hasil_outlier, muat_geojson, warna_seri, singkat, tempatkan_label)  # noqa: E402
 from analisis import AMBANG_KEBISINGAN_PP  # noqa: E402
 from konfigurasi import TAHUN_AWAL, TAHUN_AKHIR, JUMLAH_WILAYAH  # noqa: E402
 
@@ -315,11 +315,50 @@ def test_scatter_tetap_menggambar_daerah_di_zona_kebisingan():
 
 def test_scatter_hanya_memberi_nama_yang_menyimpang():
     """35 label bertumpuk tidak terbaca, dan memberi nama daerah di zona
-    kebisingan membuatnya ikut terbaca sebagai temuan."""
-    s = spek_scatter(hasil_buatan())
-    teks = [l for l in s["layer"] if l.get("mark", {}).get("type") == "text"]
-    assert len(teks) == 1
-    assert teks[0]["transform"] == [{"filter": "datum.menyimpang"}]
+    kebisingan membuatnya ikut terbaca sebagai temuan.
+
+    Diuji lewat nama yang BENAR-BENAR digambar, bukan lewat jumlah layer:
+    labelnya kini dipecah ke dua layer (atas dan bawah titik) supaya tidak
+    saling tindih, dan jumlah layer bukan sifat yang perlu dikunci."""
+    h = hasil_buatan()
+    s = spek_scatter(h)
+    digambar = {v["label"]
+                for l in s["layer"] if l.get("mark", {}).get("type") == "text"
+                for v in l["data"]["values"]}
+    seharusnya = {singkat(n) for n in h.loc[h["menyimpang"], "nama_wilayah"]}
+    assert digambar == seharusnya, (
+        f"diberi nama: {sorted(digambar)}, seharusnya: {sorted(seharusnya)}"
+    )
+
+
+def test_label_scatter_tidak_saling_tindih():
+    """Dengan 11 daerah menyimpang, beberapa label jatuh bertindih kalau
+    semuanya ditulis di sisi yang sama. Diuji pada data sungguhan, karena
+    tabrakannya tergantung sebaran nilainya."""
+    h = muat_hasil_outlier()
+    if h is None:
+        pytest.skip("hasil_outlier.csv belum ada")
+    s = spek_scatter(h)
+    LEBAR, TINGGI, BARIS, LEBAR_LABEL = 660, 430, 12.0, 95.0
+    titik = []
+    for l in s["layer"]:
+        if l.get("mark", {}).get("type") != "text":
+            continue
+        dy = l["mark"]["dy"]
+        for v in l["data"]["values"]:
+            titik.append((v["pertumbuhan_umk_riil"], v["delta_tpt"], dy,
+                          v["label"]))
+    assert titik, "tidak ada label sama sekali"
+    xs = [p[0] for p in titik]; ys = [p[1] for p in titik]
+    bx = (max(xs) - min(xs)) or 1.0; by = (max(ys) - min(ys)) or 1.0
+    px = [((x - min(xs)) / bx * LEBAR,
+           (y - min(ys)) / by * TINGGI + dy, nama)
+          for x, y, dy, nama in titik]
+    tabrakan = [
+        (a[2], b[2]) for i, a in enumerate(px) for b in px[i + 1:]
+        if abs(a[1] - b[1]) < BARIS and abs(a[0] - b[0]) < LEBAR_LABEL
+    ]
+    assert not tabrakan, f"label bertindih: {tabrakan}"
 
 
 def test_tren_mengarsir_tahun_pandemi():
@@ -409,3 +448,47 @@ def test_spek_scatter_asli_bisa_dibuat():
     import json
     json.dumps(spek_scatter(h), allow_nan=False)
     assert len(tabel_hasil(h)) == JUMLAH_WILAYAH
+
+
+def _skala_per_layer(spek, sumbu):
+    """{(indeks layer, mark): scale} untuk tiap layer yang memakai sumbu ini."""
+    out = {}
+    for i, l in enumerate(spek.get("layer", [])):
+        e = l.get("encoding", {}).get(sumbu)
+        if e and e.get("type") == "quantitative":
+            m = l["mark"]["type"] if isinstance(l["mark"], dict) else l["mark"]
+            out[(i, m)] = e.get("scale")
+    return out
+
+
+@pytest.mark.parametrize("sumbu", ["x", "y"])
+def test_semua_layer_memakai_skala_yang_sama(sumbu):
+    """Vega-Lite MENGGABUNGKAN skala antar layer jadi satu. Layer yang tidak
+    menyebut skalanya menyumbang default-nya sendiri ke gabungan itu, dan mark
+    `rect` default-nya zero:true.
+
+    Itu bukan teori. Grafik tren pernah tayang dengan domain X melar jadi
+    0-2027 karena arsiran pandemi (mark rect) tidak menyebut skalanya: sembilan
+    tahun data terjepit jadi satu garis tegak di tepi kanan dan label sumbunya
+    saling tumpang tindih. Seluruh uji lolos, termasuk uji serialisasi JSON,
+    karena speknya memang tetap sah. Hanya mata yang bisa melihatnya — jadi
+    sifatnya dikunci di sini."""
+    p = panel_buatan()
+    h = muat_hasil_outlier()
+    spek = {"tren": spek_tren(p, ["Daerah 0", "Daerah 1"], "tpt", "TPT", "%")}
+    if h is not None:
+        spek["scatter"] = spek_scatter(h)
+
+    for nama, s in spek.items():
+        skala = _skala_per_layer(s, sumbu)
+        if len(skala) < 2:
+            continue
+        nilai = list(skala.values())
+        assert all(v == nilai[0] for v in nilai), (
+            f"{nama}: skala sumbu {sumbu} berbeda antar layer -> {skala}. "
+            "Pakai sajikan.samakan_skala() supaya semua layer identik."
+        )
+        assert nilai[0] is not None, (
+            f"{nama}: tidak ada layer yang menyebut skala sumbu {sumbu}; "
+            "default mark akan menentukan domainnya."
+        )
