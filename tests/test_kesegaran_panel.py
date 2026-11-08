@@ -136,3 +136,27 @@ def test_koreksi_klaten_masih_terpasang(panel):
         "(nilai SK Gubernur). Nilai 2.224.012 berarti koreksi tidak terpasang "
         "— periksa data/raw/umk_koreksi/koreksi_umk.csv ada di repo."
     )
+
+
+def test_hasil_outlier_cocok_dengan_kode_yang_menghasilkannya(panel):
+    """Dashboard dan docs/temuan.md membaca hasil_outlier.csv, bukan menghitung
+    ulang. Manifest menjaga panel, tetapi TIDAK menjaga berkas ini: mengubah
+    AMBANG_RESIDU_SD di analisis.py membuat kode dan CSV berbeda sementara
+    seluruh uji lain tetap lolos, dan dashboard menampilkan hasil lama."""
+    import analisis, sajikan
+    csv = sajikan.muat_hasil_outlier()
+    if csv is None:
+        pytest.skip("hasil_outlier.csv belum ada — jalankan notebook 02")
+    kode = analisis.jalankan(panel)
+    k = kode.sort_values("kode_wilayah").reset_index(drop=True)
+    c = csv.sort_values("kode_wilayah").reset_index(drop=True)
+    assert list(k["kode_wilayah"]) == list(c["kode_wilayah"]), PESAN
+    assert k["menyimpang"].tolist() == c["menyimpang"].tolist(), (
+        f"Daerah menyimpang beda: kode={int(k['menyimpang'].sum())}, "
+        f"csv={int(c['menyimpang'].sum())}. Jalankan ulang notebook 02."
+    )
+    for kol in ("pertumbuhan_umk_riil", "delta_tpt", "delta_tpak", "residu_sd"):
+        assert (k[kol] - c[kol]).abs().max() < 1e-9, (
+            f"Kolom {kol} beda antara analisis.py dan hasil_outlier.csv. "
+            "Jalankan ulang notebook 02."
+        )
