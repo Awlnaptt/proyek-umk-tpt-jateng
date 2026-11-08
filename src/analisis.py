@@ -53,7 +53,7 @@ def perubahan_kumulatif(panel: pd.DataFrame,
     b = panel[panel["tahun"] == tahun_akhir].set_index("kode_wilayah")
     if a.empty or b.empty:
         raise ValueError(f"panel tidak punya tahun {tahun_awal} atau {tahun_akhir}")
-    if not a.index.equals(b.index.sort_values()) and set(a.index) != set(b.index):
+    if set(a.index) != set(b.index):
         raise ValueError("daerah di tahun awal dan akhir tidak sama")
     b = b.loc[a.index]
 
@@ -100,7 +100,10 @@ def pola_provinsi(d: pd.DataFrame) -> dict:
     sd = float(np.std(residu, ddof=2))
     return {"intersep": float(a), "kemiringan": float(b),
             "sd_residu": sd, "perkiraan": perkiraan, "residu": residu,
-            "korelasi": float(np.corrcoef(x, y)[0, 1])}
+            # Dihitung bersyarat: corrcoef pada data varians nol membagi dengan
+            # nol, memunculkan RuntimeWarning dan mengembalikan NaN diam-diam.
+            "korelasi": float(np.corrcoef(x, y)[0, 1])
+            if x.std() > 0 and y.std() > 0 else float("nan")}
 
 
 def deteksi_menyimpang(d: pd.DataFrame) -> pd.DataFrame:
