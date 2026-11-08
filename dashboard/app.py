@@ -12,7 +12,6 @@ lalu panggil dari sini. Jangan menulis spesifikasi grafik langsung di berkas ini
 import sys
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -96,13 +95,15 @@ with tab_peta:
             var = st.selectbox("Variabel", list(pilihan),
                               format_func=lambda v: pilihan[v])
         with kanan:
+            # st.stop() DILARANG di sini: ia menghentikan seluruh skrip, jadi
+            # tab Tren, Perubahan kumulatif dan Tabel ikut hilang dari layar.
             ada = sorted(panel.loc[panel[var].notna(), "tahun"].unique())
-            if not ada:
-                st.warning(f"Tidak ada data untuk {pilihan[var]}.")
-                st.stop()
             tahun = st.select_slider("Tahun", options=[int(t) for t in ada],
-                                     value=int(ada[-1]))
+                                     value=int(ada[-1])) if ada else None
 
+    if geo is not None and tahun is None:
+        st.warning(f"Tidak ada data untuk {pilihan[var]}.")
+    elif geo is not None:
         _, tugas = sajikan.VARIABEL_PETA[var]
         if tugas == "polaritas":
             st.caption("Skala biru–merah dengan abu-abu tepat di nol: abu-abu "
