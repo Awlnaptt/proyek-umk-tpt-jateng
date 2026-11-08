@@ -504,10 +504,12 @@ def spek_batang_kumulatif(hasil: pd.DataFrame, variabel: str,
     else:
         skala = {"range": RAMPA_BIRU, "type": "linear"}
 
-    # 17 px per baris, bukan 13: label 9,5 pt butuh ~12 px tinggi baris, dan
-    # 13 px menyisakan 1 px antar nama sehingga "Kabupaten Banjarnegara" dan
-    # tetangganya nyaris bersentuhan.
-    s = _dasar(label, tinggi=max(360, 17 * len(d)))
+    # 22 px per baris. Angka ini dari pengukuran di dashboard yang tayang,
+    # bukan perkiraan: pada 17 px, tinggi total 595 px menyisakan 465 px untuk
+    # 35 baris setelah judul dan sumbu, jadi jaraknya 13,8 px untuk teks
+    # setinggi 13 px — celah 0,8 px, dan satu pasang label bertindih.
+    # 22 px memberi sekitar 18 px per baris, celah 5 px.
+    s = _dasar(label, tinggi=max(360, 22 * len(d)))
     s["data"] = {"values": _bersih(d.to_dict("records"))}
     s["mark"] = {"type": "bar", "cornerRadiusEnd": 4, "height": {"band": 0.72}}
     s["encoding"] = {
