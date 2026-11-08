@@ -407,7 +407,10 @@ def main() -> int:
             print(f"  lewati — {e}")
             continue
         except FileNotFoundError as e:
-            print(f"  lewati — {e}")
+            # Dihitung gagal: tanpa ini skrip keluar dengan kode 0 walau tidak
+            # menghasilkan apa pun, dan gabung.py baru gagal dua tahap kemudian.
+            print(f"  GAGAL — {e}")
+            gagal += 1
             continue
         except ValueError as e:
             print(f"  GAGAL — {e}")
