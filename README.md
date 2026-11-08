@@ -4,9 +4,7 @@ Analisis data mandiri atas **upah minimum kabupaten/kota (UMK) riil** dan
 **penyerapan tenaga kerja** di 35 kabupaten/kota Jawa Tengah, seluruhnya dari
 data Badan Pusat Statistik.
 
-**[📊 Buka dashboard](#)** · **[📄 Baca temuan lengkap (900 kata)](docs/temuan.md)** · **[⚠️ Keterbatasan (16 butir)](docs/keterbatasan.md)**
-
-> Tautan dashboard diisi setelah deploy — lihat [Menerbitkan dashboard](#menerbitkan-dashboard).
+**[📊 Buka dashboard](https://umk-tpt-jateng.streamlit.app)** · **[📄 Baca temuan lengkap (900 kata)](docs/temuan.md)** · **[⚠️ Keterbatasan (16 butir)](docs/keterbatasan.md)**
 
 ---
 
@@ -134,8 +132,12 @@ mendapat tautan publik, gratis:
 3. Isi: Repository `Awlnaptt/proyek-umk-tpt-jateng`, Branch `main`,
    Main file path `dashboard/app.py`
 4. **Deploy**, tunggu beberapa menit saat paketnya dipasang
-5. Salin URL yang dihasilkan, lalu tempelkan menggantikan `(#)` di tautan
-   **Buka dashboard** di bagian paling atas README ini
+5. Salin URL yang dihasilkan, lalu tempelkan di tautan **Buka dashboard** di
+   bagian paling atas README ini
+
+Dashboard project ini sudah tayang di
+**<https://umk-tpt-jateng.streamlit.app>**. Streamlit Cloud men-deploy ulang
+sendiri setiap kali ada push ke `main`.
 
 Ini berjalan karena `data/processed/panel_umk_tpt.csv` dan
 `data/raw/geo/kabkota_jateng.geojson` ikut di-commit. Tidak ada yang
