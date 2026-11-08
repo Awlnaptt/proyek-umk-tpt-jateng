@@ -339,7 +339,9 @@ def test_label_scatter_tidak_saling_tindih():
     if h is None:
         pytest.skip("hasil_outlier.csv belum ada")
     s = spek_scatter(h)
-    LEBAR, TINGGI, BARIS, LEBAR_LABEL = 660, 430, 12.0, 95.0
+    # 16 px, bukan 12: tinggi teks 9,5 pt yang benar-benar dirender di
+    # dashboard ternyata ~15 px. Diukur, bukan diduga.
+    LEBAR, TINGGI, BARIS, LEBAR_LABEL = 660, 430, 16.0, 95.0
     titik = []
     for l in s["layer"]:
         if l.get("mark", {}).get("type") != "text":
