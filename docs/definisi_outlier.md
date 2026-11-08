@@ -108,6 +108,12 @@ terhadap pencilan):
 | III | di atas median | naik | upah naik tinggi, pengangguran naik |
 | IV | di bawah median | naik | upah naik rendah, pengangguran naik |
 
+Dengan 35 daerah (jumlah ganjil), median **adalah** nilai salah satu daerah.
+Daerah itu masuk sisi "di bawah median", karena pemotongnya `> median`, bukan
+`>=`. Pembagiannya jadi 17 di atas dan 18 di bawah. Dicatat di sini supaya
+aturannya tidak ditentukan setelah melihat hasil — bukan karena satu daerah
+mengubah kesimpulan apa pun.
+
 Label kuadran **tidak** mengandung klaim sebab-akibat. "Upah naik tinggi, pengangguran
 turun" menggambarkan posisi, bukan mekanisme.
 
