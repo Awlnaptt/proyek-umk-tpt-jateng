@@ -167,11 +167,16 @@ def warna_seri(daerah) -> dict:
 
 # Offset tegak yang boleh dipakai label, dicoba berurutan. Nilai pertama
 # posisi normal; sisanya makin jauh dari titik, bergantian atas dan bawah.
-OFFSET_LABEL = (-9, 14, -22, 27, -35, 40)
+#
+# Jarak antar offset minimal 18 px, bukan 13 px seperti versi pertama.
+# Diukur di dashboard yang sudah tayang: dengan jarak 13 px, "Kab. Pemalang"
+# dan "Kab. Magelang" masih bersenggolan 2 px, karena tinggi teks 9,5 pt yang
+# dirender ternyata ~15 px, bukan 12 px seperti yang kuduga.
+OFFSET_LABEL = (-10, 16, -28, 34, -46, 52)
 
 
 def tempatkan_label(baris, kol_x, kol_y, lebar=660, tinggi=430,
-                    tinggi_baris=12.0, lebar_label=95.0):
+                    tinggi_baris=16.0, lebar_label=95.0):
     """Kelompokkan label menurut offset tegak supaya tidak ada yang bertindih.
 
     Vega-Lite tidak punya penghindar tabrakan untuk mark teks. Dengan 11 label
