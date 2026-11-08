@@ -90,6 +90,10 @@ def validasi(df: pd.DataFrame) -> None:
     tabrakan = [k for k in df.columns
                 if k.startswith("nama_wilayah") and k != "nama_wilayah"]
     assert not tabrakan, f"Kolom nama_wilayah bertabrakan saat merge: {tabrakan}"
+    # .dropna() membuang kosong SEBELUM diperiksa, dan .all() pada deret kosong
+    # bernilai benar — jadi kolom yang 100% kosong lolos pemeriksaan rentang.
+    for k in ("tpt", "tpak", "umk_nominal", "ihk", "umk_riil"):
+        assert df[k].notna().all(), f"{k} kosong di {df[k].isna().sum()} baris"
     assert df["tpt"].dropna().between(0, 25).all(), "TPT di luar rentang masuk akal"
     assert df["umk_nominal"].dropna().between(1_000_000, 10_000_000).all(), \
         "UMK di luar rentang masuk akal"
