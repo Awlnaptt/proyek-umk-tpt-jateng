@@ -201,7 +201,9 @@ def spek_peta(geo: dict, panel: pd.DataFrame, variabel: str, tahun: int) -> dict
     ].dropna(subset=[variabel])
 
     if tugas == "polaritas":
-        batas = float(d[variabel].abs().max() or 1)
+        # Bukan `max() or 1`: NaN bernilai benar di Python, jadi `or` tidak
+        # pernah jalan dan domainnya jadi [nan, nan] — gagal saat merender.
+        batas = float(d[variabel].abs().max()) if len(d) else 1.0
         skala = {"scheme": None, "range": DIVERGING,
                  "domain": [-batas, batas], "domainMid": 0, "type": "linear"}
     else:
