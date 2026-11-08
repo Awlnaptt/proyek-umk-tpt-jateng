@@ -165,6 +165,76 @@ def warna_seri(daerah) -> dict:
     return {x: SERI[i] for i, x in enumerate(d)}
 
 
+# Offset tegak yang boleh dipakai label, dicoba berurutan. Nilai pertama
+# posisi normal; sisanya makin jauh dari titik, bergantian atas dan bawah.
+OFFSET_LABEL = (-9, 14, -22, 27, -35, 40)
+
+
+def tempatkan_label(baris, kol_x, kol_y, lebar=660, tinggi=430,
+                    tinggi_baris=12.0, lebar_label=95.0):
+    """Kelompokkan label menurut offset tegak supaya tidak ada yang bertindih.
+
+    Vega-Lite tidak punya penghindar tabrakan untuk mark teks. Dengan 11 label
+    di satu bidang beberapa pasang jatuh persis bertindih — pada data ini
+    Kab. Magelang dan Kab. Pemalang hanya terpisah 8 x 6 piksel, dan Kota Tegal
+    dengan Kota Magelang sejajar sempurna.
+
+    Tiap label dicoba pada offset pertama yang kosong. Memeriksa SEMUA label
+    yang sudah ditempatkan, bukan hanya yang di offset yang sama: dua offset
+    bisa berdekatan (-9 dan -22 terpaut 13 px) sehingga label di keduanya tetap
+    bisa bersentuhan. Versi pertama fungsi ini hanya memeriksa satu sisi, dan
+    uji tabrakan langsung menolaknya.
+
+    Mengembalikan [(dy, [baris, ...]), ...] — satu layer teks per offset.
+
+    Ukuran bidang hanya perkiraan: lebar sebenarnya mengikuti lebar kolom
+    Streamlit. Perkiraan yang meleset sedikit cuma memindahkan satu-dua label
+    yang sebetulnya tidak perlu dipindah.
+    """
+    if not baris:
+        return []
+    xs = [r[kol_x] for r in baris]
+    ys = [r[kol_y] for r in baris]
+    bx = (max(xs) - min(xs)) or 1.0
+    by = (max(ys) - min(ys)) or 1.0
+
+    ditempatkan = []          # (px, py_setelah_offset)
+    kelompok = {}
+    for r in baris:
+        px = (r[kol_x] - min(xs)) / bx * lebar
+        py = (r[kol_y] - min(ys)) / by * tinggi
+        for dy in OFFSET_LABEL:
+            calon = py + dy
+            if not any(abs(calon - sy) < tinggi_baris and abs(px - sx) < lebar_label
+                       for sx, sy in ditempatkan):
+                ditempatkan.append((px, calon))
+                kelompok.setdefault(dy, []).append(r)
+                break
+        else:
+            # Semua offset penuh: pakai yang terjauh daripada membuang label.
+            ditempatkan.append((px, py + OFFSET_LABEL[-1]))
+            kelompok.setdefault(OFFSET_LABEL[-1], []).append(r)
+    return sorted(kelompok.items())
+
+
+def samakan_skala(spek: dict, sumbu: str, skala: dict) -> dict:
+    """Pasang skala yang SAMA PERSIS ke setiap layer yang memakai sumbu ini.
+
+    Vega-Lite menggabungkan skala antar layer jadi satu. Kalau hanya sebagian
+    layer yang menyebut domainnya, layer lain menyumbang default-nya sendiri ke
+    gabungan itu — dan mark `rect` memakai default `zero: true`. Akibatnya
+    domain sumbu X grafik tren melar jadi 0-2027 dan sembilan tahun data
+    terjepit jadi satu garis tegak di tepi kanan. Tidak ada error, tidak ada
+    peringatan: speknya tetap JSON yang sah, jadi uji serialisasi pun lolos.
+    Satu-satunya cara melihatnya adalah merender grafiknya.
+    """
+    for lapis in spek.get("layer", []):
+        enc = lapis.get("encoding", {}).get(sumbu)
+        if enc and enc.get("type") == "quantitative":
+            enc["scale"] = dict(skala)
+    return spek
+
+
 def _dasar(judul: str, tinggi: int = TINGGI) -> dict:
     return {
         "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
@@ -306,9 +376,9 @@ def spek_tren(panel: pd.DataFrame, daerah: list[str], variabel: str,
          }},
     ]
     # Ruang di kanan untuk label; tanpa ini nama daerah terpotong.
-    s["layer"][1]["encoding"]["x"]["scale"]["domain"] = [
-        TAHUN_AWAL - 0.3, TAHUN_AKHIR + 2.0
-    ]
+    # Dipasang ke SEMUA layer — lihat samakan_skala().
+    samakan_skala(s, "x", {"domain": [TAHUN_AWAL - 0.3, TAHUN_AKHIR + 2.0],
+                           "nice": False, "zero": False})
     return s
 
 
@@ -381,17 +451,30 @@ def spek_scatter(hasil: pd.DataFrame) -> dict:
                   "title": "residu / SD", "format": ",.2f"},
              ],
          }},
-        # Nama daerah HANYA untuk yang menyimpang. Memberi nama semuanya akan
-        # membuat 35 label bertumpuk dan tidak terbaca.
-        {"transform": [{"filter": "datum.menyimpang"}],
-         "mark": {"type": "text", "align": "left", "dx": 9, "dy": 3,
-                  "fontSize": 9.5, "color": TINTA},
-         "encoding": {
-             "x": {"field": "pertumbuhan_umk_riil", "type": "quantitative"},
-             "y": {"field": "delta_tpt", "type": "quantitative"},
-             "text": {"field": "nama_wilayah", "type": "nominal"},
-         }},
     ]
+
+    # Nama daerah HANYA untuk yang menyimpang. Memberi nama semuanya akan
+    # membuat 35 label bertumpuk dan tidak terbaca. Yang 11 pun masih bisa
+    # bertabrakan, jadi dipisah ke atas dan bawah titik — lihat tempatkan_label().
+    tampil = d[d["menyimpang"]].copy()
+    tampil["label"] = tampil["nama_wilayah"].map(singkat)
+    baris = _bersih(tampil[["pertumbuhan_umk_riil", "delta_tpt", "label"]]
+                    .to_dict("records"))
+    for dy, kelompok in tempatkan_label(baris, "pertumbuhan_umk_riil",
+                                        "delta_tpt"):
+        s["layer"].append(
+            {"data": {"values": kelompok},
+             "mark": {"type": "text", "align": "left", "dx": 8, "dy": dy,
+                      "fontSize": 9.5, "color": TINTA},
+             "encoding": {
+                 "x": {"field": "pertumbuhan_umk_riil", "type": "quantitative"},
+                 "y": {"field": "delta_tpt", "type": "quantitative"},
+                 "text": {"field": "label", "type": "nominal"},
+             }})
+    # Pita kebisingan dan garis nol memakai mark rect/rule, yang menyumbang
+    # default zero:true ke skala gabungan dan menggeser seluruh sumbu Y.
+    samakan_skala(s, "x", {"zero": False, "nice": True})
+    samakan_skala(s, "y", {"zero": False, "nice": True})
     return s
 
 
@@ -403,7 +486,10 @@ def spek_batang_kumulatif(hasil: pd.DataFrame, variabel: str,
     nol yang bermakna. Diurutkan nilainya, bukan menurut nama daerah: pembaca
     mencari "siapa tertinggi", bukan "di mana Cilacap secara alfabetis".
     """
-    d = hasil[["nama_wilayah", variabel, "di_zona_kebisingan"]].dropna()
+    d = hasil[["nama_wilayah", variabel, "di_zona_kebisingan"]].dropna().copy()
+    # Sumbu Y dipendekkan jadi "Kab. X" seperti di grafik lain; nama penuh
+    # tetap dipakai di tooltip supaya tidak ada yang hilang.
+    d["label"] = d["nama_wilayah"].map(singkat)
     polaritas = d[variabel].min() < 0
 
     if polaritas:
@@ -413,11 +499,14 @@ def spek_batang_kumulatif(hasil: pd.DataFrame, variabel: str,
     else:
         skala = {"range": RAMPA_BIRU, "type": "linear"}
 
-    s = _dasar(label, tinggi=max(360, 13 * len(d)))
+    # 17 px per baris, bukan 13: label 9,5 pt butuh ~12 px tinggi baris, dan
+    # 13 px menyisakan 1 px antar nama sehingga "Kabupaten Banjarnegara" dan
+    # tetangganya nyaris bersentuhan.
+    s = _dasar(label, tinggi=max(360, 17 * len(d)))
     s["data"] = {"values": _bersih(d.to_dict("records"))}
     s["mark"] = {"type": "bar", "cornerRadiusEnd": 4, "height": {"band": 0.72}}
     s["encoding"] = {
-        "y": {"field": "nama_wilayah", "type": "nominal", "title": None,
+        "y": {"field": "label", "type": "nominal", "title": None,
               "sort": {"field": variabel, "order": "descending"},
               "axis": {"labelFontSize": 9.5, "labelLimit": 200}},
         "x": {"field": variabel, "type": "quantitative", "title": label},
