@@ -97,8 +97,11 @@ function parseCSV(text) {
       info.tugas === "polaritas"
         ? "Skala biru–merah dengan abu-abu tepat di nol: abu-abu berarti tidak ada perubahan, bukan perubahan sedang."
         : "Skala satu warna, terang ke gelap: makin gelap makin besar.";
+    const chartPeta = document.getElementById("chartPeta");
+    chartPeta.classList.add("is-loading");
     const spek = await getJSON(`data/peta/${selVar.value}_${tahun}.json`);
-    vegaEmbed("#chartPeta", spek, { actions: false });
+    await vegaEmbed("#chartPeta", spek, { actions: false });
+    chartPeta.classList.remove("is-loading");
 
     const semuaTahun = [...new Set(panel.map((r) => r.tahun))].sort();
     const kurang = semuaTahun.filter((t) => !info.tahun.includes(t));
@@ -245,11 +248,20 @@ function parseCSV(text) {
     <div class="metric-card"><div class="label">Menyimpang</div><div class="value">${ringkasan.n_simpang}</div></div>
     <div class="metric-card"><div class="label">Di zona kebisingan</div><div class="value">${ringkasan.n_bising}</div></div>
   `;
-  getJSON("data/scatter.json").then((spek) => vegaEmbed("#chartScatter", spek, { actions: false }));
+  document.getElementById("chartScatter").classList.add("is-loading");
+  getJSON("data/scatter.json").then((spek) => {
+    document.getElementById("chartScatter").classList.remove("is-loading");
+    vegaEmbed("#chartScatter", spek, { actions: false });
+  });
 
   const selBar = document.getElementById("selBar");
   function renderBar() {
-    getJSON(`data/bar_${selBar.value}.json`).then((spek) => vegaEmbed("#chartBar", spek, { actions: false }));
+    const chartBar = document.getElementById("chartBar");
+    chartBar.classList.add("is-loading");
+    getJSON(`data/bar_${selBar.value}.json`).then((spek) => {
+      chartBar.classList.remove("is-loading");
+      vegaEmbed("#chartBar", spek, { actions: false });
+    });
   }
   selBar.addEventListener("change", renderBar);
   renderBar();
@@ -271,3 +283,11 @@ function parseCSV(text) {
   });
   document.getElementById("tabelPanel").innerHTML = tableHTML(panel);
 })();
+
+// --- Polish: fade-in panel saat discroll ke posisinya ---
+document.querySelectorAll(".panel").forEach((el) => {
+  const io = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { el.classList.add("in-view"); io.disconnect(); }
+  }, { threshold: 0.1 });
+  io.observe(el);
+});
