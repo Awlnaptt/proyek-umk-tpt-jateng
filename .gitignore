@@ -62,5 +62,4 @@ Thumbs.db
 .env
 *.key
 
-# ---- Folder kerja ----
-Claude outputs/
+
