@@ -4,7 +4,7 @@ Analisis data mandiri atas **upah minimum kabupaten/kota (UMK) riil** dan
 **penyerapan tenaga kerja** di 35 kabupaten/kota Jawa Tengah, seluruhnya dari
 data Badan Pusat Statistik.
 
-**[📊 Buka dashboard](https://umk-tpt-jateng.streamlit.app)** · **[📄 Baca temuan lengkap (900 kata)](docs/temuan.md)** · **[⚠️ Keterbatasan (16 butir)](docs/keterbatasan.md)**
+**[📊 Buka situs](https://awlnaptt.github.io/proyek-umk-tpt-jateng/)** · **[📄 Baca temuan lengkap (900 kata)](docs/temuan.md)** · **[⚠️ Keterbatasan (16 butir)](docs/keterbatasan.md)**
 
 ---
 
@@ -82,8 +82,9 @@ proyek-umk-tpt-jateng/
 ├── data/processed/    # panel final + hasil + manifest (di-commit)
 ├── notebooks/         # 01_eksplorasi.ipynb, 02_analisis.ipynb
 ├── src/               # ekstrak, bersihkan, gabung, analisis, sajikan, manifest
-├── dashboard/         # app.py (Streamlit)
-├── docs/              # scope, kamus_data, sumber_data, keterbatasan,
+├── dashboard/         # app.py (Streamlit, versi lama)
+├── docs/              # situs statis (index.html, app.js, data/*.json) +
+│                      #   scope, kamus_data, sumber_data, keterbatasan,
 │                      #   definisi_outlier, temuan
 └── tests/             # 137 uji
 ```
@@ -121,28 +122,40 @@ python src/manifest.py      # WAJIB setelah membangun ulang, lihat di bawah
 pytest tests/
 ```
 
-## Menerbitkan dashboard
+## Situs statis (pengganti dashboard Streamlit)
 
-Dashboard yang hanya hidup di `localhost` tidak bisa dilihat siapa pun. Untuk
-mendapat tautan publik, gratis:
+`docs/` berisi situs HTML/CSS/JS statis — semua grafiknya memakai spek
+Vega-Lite yang SAMA PERSIS dipakai dashboard Streamlit (dibuat oleh fungsi di
+`src/sajikan.py`, yang sama yang diuji 62 tes), jadi tidak ada logika grafik
+yang ditulis ulang. `src/export_web.py` memanggil fungsi-fungsi itu dan
+menyimpan hasilnya sebagai file JSON statis.
 
-1. Buka [share.streamlit.io](https://share.streamlit.io) dan masuk dengan akun
-   GitHub
-2. **Create app** → **Deploy a public app from GitHub**
-3. Isi: Repository `Awlnaptt/proyek-umk-tpt-jateng`, Branch `main`,
-   Main file path `dashboard/app.py`
-4. **Deploy**, tunggu beberapa menit saat paketnya dipasang
-5. Salin URL yang dihasilkan, lalu tempelkan di tautan **Buka dashboard** di
-   bagian paling atas README ini
+Untuk membangun ulang situsnya (perlu dijalankan lagi kalau data berubah):
 
-Dashboard project ini sudah tayang di
-**<https://umk-tpt-jateng.streamlit.app>**. Streamlit Cloud men-deploy ulang
-sendiri setiap kali ada push ke `main`.
+```bash
+python src/export_web.py
+```
 
-Ini berjalan karena `data/processed/panel_umk_tpt.csv` dan
-`data/raw/geo/kabkota_jateng.geojson` ikut di-commit. Tidak ada yang
-menjalankan pipeline di server Streamlit, jadi berkas yang tidak ada di repo
-tidak akan pernah terbentuk di sana.
+Lalu buka situsnya lewat server lokal (bukan dobel-klik `index.html`, karena
+browser memblokir `fetch()` ke file JSON dari `file://`):
+
+```bash
+cd docs
+python -m http.server
+# buka http://localhost:8000
+```
+
+**Menerbitkan ke GitHub Pages** (gratis, repo harus public):
+
+1. Push `docs/` ke GitHub
+2. Buka repo → **Settings → Pages**
+3. Source: **Deploy from a branch**, Branch `main`, folder **`/docs`**, **Save**
+4. Tunggu 1-2 menit, link-nya muncul di halaman yang sama:
+   `https://awlnaptt.github.io/proyek-umk-tpt-jateng/`
+
+Dashboard Streamlit lama (`dashboard/app.py`, live di
+<https://umk-tpt-jateng.streamlit.app>) tetap ada untuk eksplorasi cepat tanpa
+build step.
 
 ## Aturan kerja
 

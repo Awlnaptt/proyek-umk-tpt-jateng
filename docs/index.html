@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UMK Riil & Penyerapan Tenaga Kerja — Jawa Tengah</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand">📊 UMK &amp; TPT Jateng</div>
+  <nav>
+    <a href="#peta">Peta</a>
+    <a href="#tren">Tren per daerah</a>
+    <a href="#ubah">Perubahan kumulatif</a>
+    <a href="#tabel">Tabel &amp; unduh</a>
+    <a href="https://github.com/Awlnaptt/proyek-umk-tpt-jateng" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>UMK Riil &amp; Penyerapan Tenaga Kerja</h1>
+  <p id="heroCaption">35 kabupaten/kota Jawa Tengah, 2017–2025 · sumber: BPS Provinsi Jawa Tengah</p>
+</section>
+
+<main>
+  <section class="panel caveat">
+    <h2>Cara membaca dashboard ini — baca sebelum menafsirkan grafik apa pun</h2>
+    <ol id="caveatList"></ol>
+    <p class="caption">Keterbatasan lengkap: <code>docs/keterbatasan.md</code> (16 butir) ·
+    definisi "menyimpang": <code>docs/definisi_outlier.md</code></p>
+  </section>
+
+  <section id="peta" class="panel">
+    <h2>🗺️ Peta</h2>
+    <div class="controls">
+      <label>Variabel
+        <select id="selVar"></select>
+      </label>
+      <label>Tahun
+        <input id="tahunSlider" type="range" step="1">
+        <span id="tahunVal"></span>
+      </label>
+    </div>
+    <p class="caption" id="petaCaption"></p>
+    <div id="chartPeta" class="chart chart-tall"></div>
+    <p class="caption" id="petaKurang"></p>
+  </section>
+
+  <section id="tren" class="panel">
+    <h2>📈 Tren per daerah</h2>
+    <p class="caption">Pilih maksimal 5 kabupaten/kota. Dibatasi 5 karena palet warnanya
+      divalidasi untuk 5 seri — seri keenam berarti warna yang tidak terjamin
+      keterbacaannya bagi pembaca buta warna.</p>
+    <div id="daerahPicker" class="daerah-picker"></div>
+    <div id="trenCharts"></div>
+  </section>
+
+  <section id="ubah" class="panel">
+    <h2>⚖️ Perubahan kumulatif</h2>
+    <div class="metrics" id="metrikUbah"></div>
+    <div id="chartScatter" class="chart chart-tall"></div>
+    <p class="caption">Daerah di zona kebisingan tetap digambar tetapi tidak diberi nama —
+      membuangnya akan membuat sebaran data terlihat lebih informatif daripada
+      kenyataannya; memberinya nama akan membuatnya ikut terbaca sebagai temuan.</p>
+
+    <div class="controls">
+      <label>Peringkat 35 daerah
+        <select id="selBar">
+          <option value="pertumbuhan_umk_riil">Pertumbuhan UMK riil kumulatif (%)</option>
+          <option value="delta_tpt">Perubahan TPT (poin persen)</option>
+          <option value="delta_tpak">Perubahan TPAK (poin persen)</option>
+        </select>
+      </label>
+    </div>
+    <div id="chartBar" class="chart chart-tall"></div>
+  </section>
+
+  <section id="tabel" class="panel">
+    <h2>📋 Tabel &amp; unduh</h2>
+    <p><strong>Seluruh isi grafik di atas, dalam bentuk angka.</strong></p>
+    <p><a id="unduhHasil" download="hasil_outlier.csv">⬇ Unduh hasil deteksi (CSV)</a></p>
+    <div id="tabelHasil" class="table-scroll"></div>
+
+    <p style="margin-top:2rem"><strong>Panel lengkap 315 baris.</strong></p>
+    <p><a id="unduhPanel" download="panel_umk_tpt.csv">⬇ Unduh panel lengkap (CSV)</a></p>
+    <div id="tabelPanel" class="table-scroll table-tall"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Dibuat oleh Najwa Putri Aulia &middot; <a href="https://github.com/Awlnaptt/proyek-umk-tpt-jateng" target="_blank" rel="noopener">source code</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+Daerah,UMK riil (%),Δ TPT (pp),Δ TPAK (pp),residu / SD,Posisi,Menyimpang
+Kabupaten Sukoharjo,25.84,2.05,2.71,2.07,"upah naik rendah, pengangguran naik",True
+Kabupaten Semarang,27.17,1.85,3.48,1.96,"upah naik tinggi, pengangguran naik",True
+Kabupaten Banyumas,29.12,1.64,4.68,1.89,"upah naik tinggi, pengangguran naik",True
+Kabupaten Magelang,26.82,1.08,3.63,1.18,"upah naik tinggi, pengangguran naik",True
+Kabupaten Cilacap,25.79,1.1,0.45,1.12,"upah naik rendah, pengangguran naik",True
+Kabupaten Pemalang,26.91,1.02,6.4,1.12,"upah naik tinggi, pengangguran naik",True
+Kabupaten Banjarnegara,27.84,0.67,2.97,0.84,"upah naik tinggi, pengangguran naik",False
+Kabupaten Blora,25.6,0.76,7.42,0.77,"upah naik rendah, pengangguran naik",False
+Kabupaten Pati,32.49,-0.12,10.25,0.38,di zona kebisingan,False
+Kabupaten Tegal,26.63,0.28,5.6,0.37,di zona kebisingan,False
+Kabupaten Grobogan,26.75,0.1,5.43,0.2,di zona kebisingan,False
+Kabupaten Brebes,27.45,0.03,4.48,0.18,di zona kebisingan,False
+Kabupaten Purworejo,26.54,0.08,10.5,0.17,di zona kebisingan,False
+Kota Surakarta,27.04,0.03,4.58,0.15,di zona kebisingan,False
+Kabupaten Karanganyar,26.06,0.09,4.57,0.14,di zona kebisingan,False
+Kabupaten Demak,24.89,0.11,5.31,0.08,di zona kebisingan,False
+Kabupaten Wonosobo,27.35,-0.19,3.37,-0.05,di zona kebisingan,False
+Kabupaten Rembang,28.16,-0.29,5.19,-0.09,di zona kebisingan,False
+Kota Salatiga,28.03,-0.29,0.4,-0.1,di zona kebisingan,False
+Kota Pekalongan,26.48,-0.22,6.06,-0.14,di zona kebisingan,False
+Kabupaten Wonogiri,25.59,-0.22,7.44,-0.2,di zona kebisingan,False
+Kabupaten Kendal,26.55,-0.33,9.96,-0.24,di zona kebisingan,False
+Kabupaten Kudus,24.24,-0.33,3.97,-0.4,di zona kebisingan,False
+Kabupaten Klaten,26.17,-0.47,8.71,-0.4,di zona kebisingan,False
+Kabupaten Kebumen,27.17,-0.63,9.33,-0.49,"upah naik tinggi, pengangguran turun",False
+Kota Semarang,31.19,-0.96,2.73,-0.54,"upah naik tinggi, pengangguran turun",False
+Kabupaten Boyolali,27.29,-0.7,7.19,-0.55,"upah naik tinggi, pengangguran turun",False
+Kabupaten Temanggung,26.65,-0.66,3.4,-0.56,"upah naik rendah, pengangguran turun",False
+Kabupaten Batang,27.58,-0.75,10.11,-0.58,"upah naik tinggi, pengangguran turun",False
+Kabupaten Purbalingga,23.93,-0.5,3.67,-0.59,"upah naik rendah, pengangguran turun",False
+Kabupaten Pekalongan,26.7,-1.15,6.29,-1.04,"upah naik rendah, pengangguran turun",True
+Kabupaten Jepara,31.64,-1.54,3.64,-1.09,"upah naik tinggi, pengangguran turun",True
+Kabupaten Sragen,23.78,-1.06,3.77,-1.15,"upah naik rendah, pengangguran turun",True
+Kota Tegal,27.9,-2.37,2.47,-2.17,"upah naik tinggi, pengangguran turun",True
+Kota Magelang,26.69,-2.37,2.37,-2.25,"upah naik rendah, pengangguran turun",True
